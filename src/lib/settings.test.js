@@ -33,3 +33,7 @@ test('applies taxes only when activated, unrounded', () => {
   expect(applyTaxes(10, { isActivated: true, value: '' })).toBe(10)
   expect(applyTaxes(10, { isActivated: false, value: 15 })).toBe(10)
 })
+
+test('does not round the tax rate', () => {
+  expect(applyTaxes(1000, { isActivated: true, value: '14.975' })).toBeCloseTo(1149.75, 6)
+})

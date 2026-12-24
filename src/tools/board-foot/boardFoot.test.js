@@ -27,6 +27,16 @@ describe('computeTallyTotal', () => {
     ).toBe(0.3)
   })
 
+  it('sums the rounded costs of the rows', () => {
+    const board = { bF: 0.25, price: 2.3 }
+    expect(computeTallyTotal([board, board])).toBe(1.14)
+  })
+
+  it('leaves no floating-point residue', () => {
+    const board = { bF: 1, price: 0.1 }
+    expect(computeTallyTotal([board, board, board])).toBe(0.3)
+  })
+
   it('is 0 for an empty tally', () => {
     expect(computeTallyTotal([])).toBe(0)
   })

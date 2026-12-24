@@ -1,11 +1,14 @@
 const AMOUNT = /^(\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/
+// A dot before a digit is a decimal point, not the end of an abbreviation.
+const INCH_UNITS = /(inch(es)?|in|pouces?|po)(?![a-z])(\.(?!\d))?/gi
+const FOOT_UNITS = /(foot|feet|ft|pieds?|pi)(?![a-z])(\.(?!\d))?/gi
 
 function normalizeMarks(text) {
   return text
     .replace(/[’‘′]/g, "'")
     .replace(/[”“″]|''/g, '"')
-    .replace(/(in|po)(?![a-z])/gi, '"')
-    .replace(/(ft|pi)(?![a-z])/gi, "'")
+    .replace(INCH_UNITS, '"')
+    .replace(FOOT_UNITS, "'")
     .replace(/[–—]/g, '-')
     .replace(/,(?=\d)/g, '.')
     .replace(/\s*\/\s*/g, '/')

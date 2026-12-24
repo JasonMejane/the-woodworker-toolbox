@@ -52,7 +52,7 @@
       "inch": "in",
       "length": "Length",
       "lengthUnit": "Unit (length)",
-      "price": "Cost",
+      "price": "Unit price",
       "saveSpecies": "Save/Update species' price",
       "species": "Species",
       "speciesPlaceholder": "Oak, maple, ...",

@@ -53,6 +53,10 @@ describe('solveSpacing', () => {
     expect(solve(3, 1, null, 4)).toEqual({ gap: 3, count: 0, centers: [] })
   })
 
+  it('accepts exactly 1,000 elements', () => {
+    expect(solve(1e9, 1, 1000, null).count).toBe(1000)
+  })
+
   it.each([
     [1e9, 1, null, 1],
     [1e9, 1, 1001, null],

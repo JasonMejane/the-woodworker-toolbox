@@ -96,6 +96,7 @@ The Android app can no longer be updated. Its ten tools need only arithmetic, fo
 | Converter  | `5;`                                                    | 5 in      | 0       |
 | Converter  | `5ft` or `5pi` (units typed as letters)                 | 5 in      | 60 in   |
 | Converter  | `5ft 7in`                                               | 12 in     | 67 in   |
+| Converter  | `5 ft. 7 in.` or `5 feet 7 inches`                      | 0         | 67 in   |
 | Converter  | `7–1/2` (long dash)                                     | 3.5 in    | 7.5 in  |
 | Converter  | `  5` (leading spaces)                                  | 0         | 5 in    |
 | Calculator | `2**3` (`*` pressed twice)                              | 8         | error   |
@@ -104,3 +105,4 @@ The Android app can no longer be updated. Its ten tools need only arithmetic, fo
 | Triangle   | one side and both angles, adding up to 90°              | no result | solved  |
 | Spacing    | more than 1,000 elements                                | computed  | refused |
 | Board foot | 1 in × 1 in × 3 ft at 2.30: cost on the saved tally row | $0.58     | $0.57   |
+| Board foot | that board saved twice: tally total, now the rows' sum  | $1.15     | $1.14   |

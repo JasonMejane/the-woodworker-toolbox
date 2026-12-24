@@ -129,6 +129,18 @@ describe('tally', () => {
     expect(within(rows()[0]).getByText('$0.57')).toBeInTheDocument()
   })
 
+  it('names the price and cost columns differently and totals the costs shown', async () => {
+    renderTool()
+    await type('Width (in)', '1')
+    await type('Length', '3')
+    await typePrice('2.3')
+    await press('Add to tally')
+    await press('Add to tally')
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Species', 'Unit price', 'Board feet', 'Cost'])
+    expect(screen.getAllByRole('cell', { name: '$0.57' })).toHaveLength(2)
+    expect(result('Tally')).toHaveTextContent('$1.14')
+  })
+
   it('accepts an empty board and hides the taxed total when off', async () => {
     renderTool({ taxes: { isActivated: false, value: 15 } })
     await press('Add to tally')
