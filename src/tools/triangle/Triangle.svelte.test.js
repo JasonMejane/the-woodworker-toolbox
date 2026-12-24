@@ -32,6 +32,15 @@ describe('Triangle', () => {
     expect(field('C (in)')).toHaveValue(null)
   })
 
+  it('shows the picture, then the results, above the fields', async () => {
+    renderTriangle()
+    await type('A (in)', '3')
+    await type('B (in)', '4')
+    const [firstResult] = screen.getAllByRole('definition')
+    expect(screen.getByRole('img').compareDocumentPosition(firstResult)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(firstResult.compareDocumentPosition(field('A (in)'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
   it('uses angles and metric units', async () => {
     renderTriangle('metric')
     await type('C (mm)', '10')

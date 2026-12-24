@@ -34,6 +34,21 @@ describe('Converter', () => {
     expectResults(2, `0' 2"`, 50.8)
   })
 
+  it('shows the results above the fields', () => {
+    render(Converter, { props: { t, settings: {} } })
+    expect(results().compareDocumentPosition(feetField())).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('enlarges the result in the unit that was not typed', async () => {
+    render(Converter, { props: { t, settings: {} } })
+    await type(feetField(), '2')
+    expect(screen.getByText('50.8 mm')).toHaveClass('main')
+    expect(screen.getByText(`0' 2"`)).not.toHaveClass('main')
+    await type(millimeterField(), '254')
+    expect(screen.getByText('254 mm')).not.toHaveClass('main')
+    expect(screen.getByText(`0' 10"`)).toHaveClass('main')
+  })
+
   it('clears both fields, with nothing to restore', async () => {
     render(Converter, { props: { t, settings: {} } })
     await type(feetField(), '2')

@@ -25,6 +25,11 @@ describe('Spacing', () => {
     expect(centers()).toHaveLength(0)
   })
 
+  it('shows the results above the fields', async () => {
+    await renderFilled()
+    expect(results().compareDocumentPosition(field('Length (in)'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
   it('labels with metric units', async () => {
     await renderFilled('metric', 'mm')
     await type('Number of elements', '17')

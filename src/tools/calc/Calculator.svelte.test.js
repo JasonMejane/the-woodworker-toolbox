@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/svelte'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTranslator } from '../../lib/i18n.js'
 import Calculator from './Calculator.svelte'
 
@@ -14,7 +14,11 @@ const entries = () => screen.queryAllByRole('listitem')
 const stored = () => JSON.parse(localStorage.getItem('twwt-calcMemory'))
 
 describe('Calculator', () => {
-  beforeEach(() => localStorage.clear())
+  beforeEach(() => {
+    localStorage.clear()
+    // jsdom has no scrolling.
+    Element.prototype.scrollIntoView = vi.fn()
+  })
 
   it('computes from the keypad and remembers the calculation', async () => {
     renderCalculator()
@@ -69,6 +73,25 @@ describe('Calculator', () => {
     await fireEvent.click(screen.getAllByRole('button', { name: 'Delete calculation' })[0])
     expect(entries()).toHaveLength(1)
     expect(stored()).toEqual([{ tokens: ['1'], result: '1' }])
+  })
+
+  it('shows the display again when a calculation is reused', async () => {
+    renderCalculator()
+    await press('1', '=', 'Reuse calculation')
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce()
+    expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[0]).toContainElement(display())
+  })
+
+  it('keeps the focus in the history after a deletion', async () => {
+    renderCalculator()
+    await press('1', '=', 'Clear', '2', '=', 'Clear', '3', '=')
+    const deleteButtons = () => screen.queryAllByRole('button', { name: 'Delete calculation' })
+    await fireEvent.click(deleteButtons()[1])
+    expect(deleteButtons()[1]).toHaveFocus()
+    await fireEvent.click(deleteButtons()[1])
+    expect(deleteButtons()[0]).toHaveFocus()
+    await fireEvent.click(deleteButtons()[0])
+    expect(screen.getByRole('heading', { name: t('tools.calc.memory') })).toHaveFocus()
   })
 
   it('clears all calculations and can restore them', async () => {

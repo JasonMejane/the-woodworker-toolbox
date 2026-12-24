@@ -23,32 +23,40 @@
   }
 </script>
 
-<p>{t('tools.converter.desc')}</p>
-<div class="fields">
-  <div class="text-field">
-    <label for={textId}>{t('tools.converter.ftInInput')}</label>
-    <input id={textId} type="text" autocomplete="off" placeholder="Ex: 5' 7&quot; 1/8" value={entry.text} oninput={typeText} />
+<div class="panes">
+  <div class="results" role="status">
+    <p>
+      {t('tools.converter.millimeters')}:
+      <span class={['value', { main: !entry.typedMillimeters }]}>{result.millimeters} {t('tools.units.metric.base')}</span>
+    </p>
+    <p>
+      {t('tools.converter.ftIn')}: <span class={['value', { main: entry.typedMillimeters }]}>{result.feetInches}</span>
+    </p>
+    <p>{t('tools.converter.inchesDec')}: <span class="value">{result.inches} {t('tools.units.imperial.base')}</span></p>
   </div>
-  <NumberField
-    label={t('tools.converter.millimeters')}
-    unit={t('tools.units.metric.base')}
-    placeholder="Ex: 104"
-    bind:value={() => entry.millimeters, typeMillimeters}
-  />
-</div>
 
-<div class="results" role="status">
-  <p>{t('tools.converter.inchesDec')}: <span class="value">{result.inches} {t('tools.units.imperial.base')}</span></p>
-  <p>{t('tools.converter.ftIn')}: <span class="value">{result.feetInches}</span></p>
-  <p>{t('tools.converter.millimeters')}: <span class="value">{result.millimeters} {t('tools.units.metric.base')}</span></p>
+  <div>
+    <p>{t('tools.converter.desc')}</p>
+    <div class="fields">
+      <div class="field">
+        <label for={textId}>{t('tools.converter.ftInInput')}</label>
+        <input id={textId} type="text" autocomplete="off" placeholder="Ex: 5' 7&quot; 1/8" value={entry.text} oninput={typeText} />
+      </div>
+      <NumberField
+        label={t('tools.converter.millimeters')}
+        unit={t('tools.units.metric.base')}
+        placeholder="Ex: 104"
+        bind:value={() => entry.millimeters, typeMillimeters}
+      />
+    </div>
+    <div class="actions">
+      <button type="button" class="button danger" onclick={() => (entry = blank)}>{t('tools.common.buttons.clear')}</button>
+    </div>
+  </div>
 </div>
-
-<button type="button" class="button danger" onclick={() => (entry = blank)}>{t('tools.common.buttons.clear')}</button>
 
 <style>
-  .text-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  .value:not(.main) {
+    font-size: var(--size-h2);
   }
 </style>

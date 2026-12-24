@@ -21,6 +21,7 @@ function stubPermission(requestPermission) {
 }
 
 async function pressStart() {
+  startButton().focus()
   await fireEvent.click(startButton())
   await act()
 }
@@ -49,6 +50,14 @@ describe('Leveler', () => {
     expect(shows('notSupported')).toBe(false)
   })
 
+  it('writes the sign apart, so that the digits do not move around zero', async () => {
+    renderLeveler()
+    await tilt(-0.3)
+    expect(screen.getByText('0.3°')).toHaveTextContent('-0.3°')
+    await tilt(0.3)
+    expect(screen.getByText('0.3°')).toHaveTextContent(/^0\.3°$/)
+  })
+
   it('is not supported without the event type', async () => {
     vi.stubGlobal('DeviceOrientationEvent', undefined)
     renderLeveler()
@@ -73,7 +82,7 @@ describe('Leveler', () => {
     expect(shows('notSupported')).toBe(true)
     await tilt(45)
     expect(shows('notSupported')).toBe(false)
-    expect(screen.getByText('45°')).toBeInTheDocument()
+    expect(screen.getByText('45.0°')).toBeInTheDocument()
   })
 
   it('asks permission first on iPhone, then listens', async () => {
@@ -83,8 +92,9 @@ describe('Leveler', () => {
     expect(shows('notSupported')).toBe(false)
     await pressStart()
     expect(startButton()).toBeNull()
+    expect(document.body).not.toHaveFocus()
     await tilt(3)
-    expect(screen.getByText('3°')).toBeInTheDocument()
+    expect(screen.getByText('3.0°')).toBeInTheDocument()
   })
 
   it.each([
@@ -97,7 +107,7 @@ describe('Leveler', () => {
     expect(shows('denied')).toBe(true)
     expect(startButton()).not.toBeNull()
     await tilt(3)
-    expect(screen.queryByText('3°')).toBeNull()
+    expect(screen.queryByText('3.0°')).toBeNull()
   })
 
   it('stops listening and waiting when removed', () => {
