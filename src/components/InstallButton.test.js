@@ -43,4 +43,31 @@ describe('InstallButton', () => {
     await tick()
     expect(button()).not.toBeInTheDocument()
   })
+
+  it.each([
+    ['the prompt', () => fireEvent.click(button())],
+    ['appinstalled', () => window.dispatchEvent(new Event('appinstalled'))],
+  ])('keeps the focus in place when %s hides the button', async (name, hideButton) => {
+    const { container } = renderButton()
+    fireInstallPrompt()
+    await tick()
+    button().focus()
+
+    await hideButton()
+    await tick()
+
+    expect(button()).not.toBeInTheDocument()
+    expect(container.firstElementChild).toHaveFocus()
+  })
+
+  it('leaves the focus alone when it is elsewhere', async () => {
+    renderButton()
+    fireInstallPrompt()
+    await tick()
+
+    window.dispatchEvent(new Event('appinstalled'))
+    await tick()
+
+    expect(document.body).toHaveFocus()
+  })
 })

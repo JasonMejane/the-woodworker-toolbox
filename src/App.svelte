@@ -1,5 +1,6 @@
 <script>
   import { flushSync, onDestroy, onMount } from 'svelte'
+  import BreakableName from './components/BreakableName.svelte'
   import { createTranslator } from './lib/i18n.js'
   import { leaveTool, openTool, parseView, showTab } from './lib/navigation.js'
   import { loadSettings, saveSettings } from './lib/settings.js'
@@ -54,6 +55,7 @@
 
   function selectTab(name) {
     if (tool && name === 'tools') return leaveTool()
+    if (name === view.name) return (main.scrollTop = 0)
     showTab(name)
   }
 </script>
@@ -65,7 +67,7 @@
   {#if tool}
     <button type="button" class="button back" aria-label={t('app.back')} onclick={leaveTool}>←</button>
   {/if}
-  <h1 bind:this={heading} tabindex="-1">{title}</h1>
+  <h1 bind:this={heading} tabindex="-1"><BreakableName name={title} /></h1>
 </header>
 
 {#if saveFailed}
@@ -91,7 +93,12 @@
 
 <nav>
   {#each TABS as name (name)}
-    <button type="button" aria-current={currentTab === name ? 'page' : undefined} onclick={() => selectTab(name)}>
+    <button
+      type="button"
+      data-label={t(`tabs.${name}.button`)}
+      aria-current={currentTab === name ? 'page' : undefined}
+      onclick={() => selectTab(name)}
+    >
       {t(`tabs.${name}.button`)}
     </button>
   {/each}
@@ -175,6 +182,16 @@
     background: none;
     border: 0 solid transparent;
     border-top-width: 3px;
+  }
+
+  /* An invisible bold copy: the rail keeps its width when a tab turns bold. */
+  nav button::after {
+    display: block;
+    height: 0;
+    overflow: hidden;
+    font-weight: 700;
+    content: attr(data-label) / '';
+    visibility: hidden;
   }
 
   nav button:focus-visible {

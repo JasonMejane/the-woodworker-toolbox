@@ -115,6 +115,16 @@ test('a tool opens at its top and going back finds the list where it was left', 
   expect(main.scrollTop).toBe(120)
 })
 
+test('the Tools tab scrolls the list back to its top when it is already open', async () => {
+  render(App)
+  const main = screen.getByRole('main')
+  main.scrollTop = 120
+
+  await openTab('tools')
+
+  expect(main.scrollTop).toBe(0)
+})
+
 test('the Tools tab inside a tool returns to the list', async () => {
   render(App)
   await fireEvent.click(button(t('toolNames.calc')))
@@ -145,6 +155,17 @@ test('French applies at once and survives a remount', async () => {
   expect(screen.getByLabelText(french('settings.lang'))).toHaveValue('fr')
 })
 
+test('a tool name can wrap after its slash and keeps its accessible name', async () => {
+  localStorage.setItem('twwt-settings', JSON.stringify({ lang: 'fr' }))
+  render(App)
+
+  const tile = button('Charte perçage/taraudage')
+  expect(tile.querySelector('wbr')).toBeInTheDocument()
+
+  await fireEvent.click(tile)
+  expect(screen.getByRole('heading', { level: 1, name: 'Charte perçage/taraudage' }).querySelector('wbr')).toBeInTheDocument()
+})
+
 test.each(['en', 'fr'])('the unit note shows and describes the unit field (%s)', async (lang) => {
   localStorage.setItem('twwt-settings', JSON.stringify({ lang }))
   const translate = createTranslator(lang)
@@ -154,6 +175,18 @@ test.each(['en', 'fr'])('the unit note shows and describes the unit field (%s)',
 
   expect(screen.getByText(translate('settings.unitNote'))).toBeVisible()
   expect(screen.getByLabelText(translate('settings.unit.title'))).toHaveAccessibleDescription(translate('settings.unitNote'))
+})
+
+test.each([
+  ['en', ['General', 'Prices']],
+  ['fr', ['Général', 'Prix']],
+])('the settings are in two named groups (%s)', async (lang, names) => {
+  localStorage.setItem('twwt-settings', JSON.stringify({ lang }))
+  render(App)
+
+  await goTo('#settings')
+
+  expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(names)
 })
 
 test('the tax field is disabled while taxes are off', async () => {
