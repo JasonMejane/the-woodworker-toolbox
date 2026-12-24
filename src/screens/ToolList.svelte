@@ -6,7 +6,7 @@
   {#each tools as { key } (key)}
     <li>
       <button type="button" class="button" onclick={() => onOpen(key)}>
-        <img src="tools/{key}.svg" alt="" width="48" height="48" />
+        <img class="artwork" src="tools/{key}.svg" alt="" width="48" height="48" />
         {t(`toolNames.${key}`)}
       </button>
     </li>

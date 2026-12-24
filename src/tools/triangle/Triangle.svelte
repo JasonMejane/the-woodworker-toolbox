@@ -27,7 +27,7 @@
   }
 </script>
 
-<img src="tools/right_triangle.svg" alt={t('tools.triangle.image')} />
+<img class="artwork" src="tools/right_triangle.svg" alt={t('tools.triangle.image')} />
 <p>{t('tools.triangle.desc')}</p>
 
 <div class="pairs">

@@ -21,7 +21,7 @@
     "lang": "Langue de l'application",
     "taxes": {
       "apply": "Ajouter les taxes",
-      "value": "Montant des taxes (en %) : "
+      "value": "Montant des taxes (en %)"
     },
     "unit": {
       "imperial": "Impérial (US)",
@@ -88,6 +88,14 @@
         "check": "Cocher la ligne",
         "uncheck": "Décocher la ligne",
         "remove": "Supprimer la ligne"
+      },
+      "results": "Résultats",
+      "status": {
+        "added": "Ajouté",
+        "saved": "Enregistré",
+        "rowDeleted": "Ligne supprimée",
+        "rowRestored": "Ligne restaurée",
+        "blankRow": "Remplissez au moins un champ."
       }
     },
     "converter": {

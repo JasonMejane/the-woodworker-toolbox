@@ -21,7 +21,7 @@
     "lang": "App language",
     "taxes": {
       "apply": "Apply taxes",
-      "value": "Taxes (in %): "
+      "value": "Taxes (in %)"
     },
     "unit": {
       "imperial": "Imperial (US)",
@@ -88,6 +88,14 @@
         "check": "Check row",
         "uncheck": "Uncheck row",
         "remove": "Delete row"
+      },
+      "results": "Results",
+      "status": {
+        "added": "Added",
+        "saved": "Saved",
+        "rowDeleted": "Row deleted",
+        "rowRestored": "Row restored",
+        "blankRow": "Fill in at least one field."
       }
     },
     "converter": {

@@ -80,6 +80,41 @@ test('the tabs change the screen and mark the current one', async () => {
   expect(button(t('toolNames.calc'))).toBeInTheDocument()
 })
 
+test.each(['settings', 'about'])('%s shows its own name as heading and page title', async (name) => {
+  render(App)
+
+  await openTab(name)
+
+  expect(heading()).toBe(t(`tabs.${name}.button`))
+  expect(document.title).toBe(t(`tabs.${name}.button`))
+})
+
+test('a view change moves the focus to the heading, the first load does not', async () => {
+  render(App)
+  expect(document.body).toHaveFocus()
+
+  await fireEvent.click(button(t('toolNames.calc')))
+  expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+
+  button(t('tabs.settings.button')).focus()
+  await openTab('settings')
+  expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+})
+
+test('a tool opens at its top and going back finds the list where it was left', async () => {
+  render(App)
+  const main = screen.getByRole('main')
+  main.scrollTop = 120
+
+  await fireEvent.click(button(t('toolNames.triangle')))
+  expect(main.scrollTop).toBe(0)
+  main.scrollTop = 40
+
+  await fireEvent.click(button(t('app.back')))
+  await waitFor(() => expect(heading()).toBe(t('app.title')))
+  expect(main.scrollTop).toBe(120)
+})
+
 test('the Tools tab inside a tool returns to the list', async () => {
   render(App)
   await fireEvent.click(button(t('toolNames.calc')))
@@ -124,7 +159,7 @@ test.each(['en', 'fr'])('the unit note shows and describes the unit field (%s)',
 test('the tax field is disabled while taxes are off', async () => {
   render(App)
   await openTab('settings')
-  const taxField = screen.getByLabelText(t('settings.taxes.value').trim())
+  const taxField = screen.getByLabelText(t('settings.taxes.value'))
 
   expect(taxField).toBeDisabled()
   expect(taxField).toHaveAttribute('placeholder', '0')
@@ -138,7 +173,7 @@ test('currency and taxes reach the shopping list', async () => {
   await openTab('settings')
   await choose(t('settings.currency'), 'EUR')
   await fireEvent.click(screen.getByLabelText(t('settings.taxes.apply')))
-  await fireEvent.input(screen.getByLabelText(t('settings.taxes.value').trim()), { target: { value: '10' } })
+  await fireEvent.input(screen.getByLabelText(t('settings.taxes.value')), { target: { value: '10' } })
 
   await openTab('tools')
   await fireEvent.click(button(t('toolNames.shopping-list')))

@@ -18,6 +18,7 @@ Static Svelte 5 (runes) + Vite, plain JS with JSDoc, plain CSS, localStorage. No
 
 ## Conventions
 
+- Colours, shared CSS classes, breakpoints and accessibility rules: [docs/design.md](docs/design.md). Use its classes before writing component CSS.
 - Every tool component gets the same props, `t` and `settings`.
 - Saved data goes through `src/lib/storage.js`, which adds the `twwt-` prefix and reports failed saves. A screen that saves data also reloads it with `watchData`, so two open windows do not erase each other's data.
 - Formulas, defaults and rounding order are the Android app's, except where the decision record lists a correction.

@@ -1,5 +1,5 @@
 <script>
-  import { onDestroy, onMount } from 'svelte'
+  import { flushSync, onDestroy, onMount } from 'svelte'
   import { createTranslator } from './lib/i18n.js'
   import { leaveTool, openTool, parseView, showTab } from './lib/navigation.js'
   import { loadSettings, saveSettings } from './lib/settings.js'
@@ -22,10 +22,12 @@
   let settings = $state(loadSettings())
   let view = $state.raw(readView())
   let main
+  let heading
+  let listScroll = 0
 
   const t = $derived(createTranslator(settings.lang))
   const tool = $derived(tools.find(({ key }) => key === view.toolKey))
-  const title = $derived(t(tool ? `toolNames.${tool.key}` : 'app.title'))
+  const title = $derived(t(findTitleKey()))
   const currentTab = $derived(tool ? 'tools' : view.name)
 
   $effect(() => saveSettings(settings))
@@ -38,9 +40,16 @@
     navigator.storage?.persist?.().catch(() => {})
   })
 
+  function findTitleKey() {
+    if (tool) return `toolNames.${tool.key}`
+    return view.name === 'tools' ? 'app.title' : `tabs.${view.name}.button`
+  }
+
   function showView() {
-    view = readView()
-    main.scrollTop = 0
+    if (view.name === 'tools') listScroll = main.scrollTop
+    flushSync(() => (view = readView()))
+    heading.focus({ preventScroll: true })
+    main.scrollTop = view.name === 'tools' ? listScroll : 0
   }
 
   function selectTab(name) {
@@ -56,7 +65,7 @@
   {#if tool}
     <button type="button" class="button back" aria-label={t('app.back')} onclick={leaveTool}>←</button>
   {/if}
-  <h1>{title}</h1>
+  <h1 bind:this={heading} tabindex="-1">{title}</h1>
 </header>
 
 {#if saveFailed}
@@ -89,24 +98,35 @@
 </nav>
 
 <style>
+  :global(#app) {
+    display: grid;
+    grid-template: 'header' auto 'alert' auto 'main' minmax(0, 1fr) 'nav' auto / minmax(0, 1fr);
+    height: 100dvh;
+    /* Side notches. The header and the tabs clear the top and bottom ones. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
   header,
-  nav,
   .alert {
     display: flex;
     align-items: center;
+    gap: var(--space-m);
     background: var(--surface);
+    border-bottom: 1px solid var(--line);
   }
 
   header {
-    gap: 12px;
-    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+    grid-area: header;
+    min-height: calc(64px + env(safe-area-inset-top));
+    padding: calc(var(--space-s) + env(safe-area-inset-top)) var(--space-l) var(--space-s);
   }
 
   h1 {
     min-width: 0;
     margin: 0;
-    font-size: 1.2em;
-    line-height: 1.3;
+    font-size: var(--size-h1);
+    line-height: 1.25;
   }
 
   .back {
@@ -114,43 +134,109 @@
   }
 
   .alert {
-    gap: 12px;
+    grid-area: alert;
     justify-content: space-between;
-    padding: 0 12px;
-    border-top: 1px solid var(--danger-text);
+    padding: var(--space-s) var(--space-l);
+    border-left: 4px solid var(--danger-text);
   }
 
-  main {
-    flex: 1;
-    min-height: 0;
-    padding: 12px;
-    overflow-y: auto;
+  .alert p {
+    min-width: 0;
+    margin: 0;
   }
 
   .alert .button {
     flex: none;
   }
 
-  .alert p {
-    min-width: 0;
+  main {
+    grid-area: main;
+    container-type: inline-size;
+    padding: var(--space-l);
+    overflow-y: auto;
   }
 
   nav {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: nav;
     padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
   }
 
   nav button {
     flex: 1;
-    min-height: 52px;
+    /* Large text wraps the tabs onto a second line instead of cutting words. */
+    min-width: max-content;
+    min-height: 56px;
+    padding: 0 var(--space-s);
     color: var(--text-muted);
     background: none;
-    border: 0;
-    border-top: 3px solid transparent;
+    border: 0 solid transparent;
+    border-top-width: 3px;
+  }
+
+  nav button:focus-visible {
+    outline-offset: -3px;
   }
 
   nav [aria-current] {
     font-weight: 700;
     color: var(--accent);
-    border-top-color: var(--accent);
+    background: var(--bg);
+    border-color: var(--accent);
+  }
+
+  /* Left rail: desktop, and phones held sideways. The width keeps a portrait phone
+     with its keyboard open on the bottom tabs. */
+  @media (min-width: 1024px), (min-width: 481px) and (max-height: 480px) and (orientation: landscape) {
+    :global(#app) {
+      grid-template: 'nav header' auto 'nav alert' auto 'nav main' minmax(0, 1fr) / auto minmax(0, 1fr);
+      padding-left: 0;
+    }
+
+    header {
+      min-height: calc(56px + env(safe-area-inset-top));
+    }
+
+    main {
+      padding-right: max(var(--space-l), 100% - 1100px - var(--space-l));
+      padding-bottom: calc(var(--space-l) + env(safe-area-inset-bottom));
+    }
+
+    nav {
+      flex-flow: column;
+      min-width: 7rem;
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      overflow-y: auto;
+      border-top: 0;
+      border-right: 1px solid var(--line);
+    }
+
+    nav button {
+      flex: none;
+      padding: 0 var(--space-m);
+      text-align: left;
+      border-width: 0 0 0 4px;
+    }
+  }
+
+  /* Phones held sideways: height is scarce. Stays after the width rules. */
+  @media (min-width: 481px) and (max-height: 480px) and (orientation: landscape) {
+    header {
+      min-height: 0;
+      padding-top: calc(var(--space-xs) + env(safe-area-inset-top));
+      padding-bottom: var(--space-xs);
+    }
+
+    h1 {
+      font-size: var(--size-h2);
+    }
+
+    main {
+      padding-top: var(--space-s);
+    }
   }
 </style>

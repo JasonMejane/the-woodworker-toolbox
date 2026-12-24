@@ -8,11 +8,3 @@
   <label for={id}>{unit ? `${label} (${unit})` : label}</label>
   <input {id} type="number" step="any" inputmode="decimal" {placeholder} {disabled} bind:value />
 </div>
-
-<style>
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-</style>
