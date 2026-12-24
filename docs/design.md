@@ -57,6 +57,12 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 </div>
 ```
 
+**`.notice`**: short success message under a form; it keeps its height when empty. Put a `.message` inside for an error.
+
+```html
+<p class="notice" role="status"><span>Added</span></p>
+```
+
 **`.panes`**: exactly two children, `.results` first. Stacked, the results come first and stick under the header. From 32em of content width, the results go to the right column.
 
 ```html
@@ -68,6 +74,7 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 
 - `.results` must be a direct child of `.panes`, or it does not stick: put `role="status"` or `aria-live` on it, not on a wrapper.
 - Stacked, the panel is at most half the screen high and scrolls inside. Keep it to a few lines.
+- Two panels outside `.panes` have their own sticky rule: the tally total, and the shopping total, which also sticks on phones held sideways (`min-height: 20em`).
 
 **`.list`**: list with separators; each `<li>` is a centred flex row.
 
@@ -85,6 +92,14 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 <img class="artwork" src="tools/calc.svg" alt="" />
 ```
 
+## Shared components
+
+- `NumberField`: label, unit and number input.
+- `CheckableList`: the cut and shopping lists. Refuses blank rows, says when it is empty, returns to the first field after adding.
+- `ClearRestore`: one button that clears, then restores. Give it a `restoreLabel` when a row can be restored next to it.
+- `UndoDelete`: `remove(item)` deletes a row and shows a bar with "Restore row"; call `forget()` when the whole list is replaced. The caller moves the focus.
+- `BreakableName`: a tool name that can wrap after its slash.
+
 ## Breakpoints
 
 | Condition                                             | Effect                                                   |
@@ -100,21 +115,12 @@ Prefer `@container` for the inside of a screen: the rail takes width that a medi
 ## Accessibility
 
 - Contrast: text 4.5:1, control outlines 3:1, in both themes. Compute it for any new pair.
-- Never colour alone: add a word, a weight or a bar.
+- Never colour alone: add a word, a weight or a bar. An invisible bold copy of each tab label keeps the rail from changing width.
 - Touch targets at least 44px. Keep the global focus ring.
 - Usable with text at 200% and at 320px wide: sizes in `rem` or `em`, `min-width: 0` in grids, no `overflow-wrap: anywhere` on words. `<body>` hyphenates in the language of `<html lang>`.
-- `<main>` scrolls, not the page. A view change focuses the `h1` and returns the tool list to its scroll position: a screen must not take the focus when it opens.
+- `interactive-widget=resizes-content` in `index.html` shrinks the page above the Android keyboard, so sticky results stay visible.
+- `<main>` scrolls, not the page. The tab of the open screen scrolls it back to the top. A view change focuses the `h1` and returns the tool list to its scroll position: a screen must not take the focus when it opens.
 - Put any transition inside `@media (prefers-reduced-motion: no-preference)`.
-- Status messages: `tools.common.status.*` in a `role="status"` element that is already in the page before its text changes. Undo uses `tools.common.buttons.restore`.
+- Status messages: `tools.common.status.*` in a `role="status"` element that is already in the page before its text changes. Two undo buttons on one screen never share a name: "Restore row", "Restore list", "Restore tally".
 
 `scripts/check-offline.mjs` needs `main li img` (10), one `main img` in Triangle, `output.value` in the calculator, a visible direct child of `main`, and the level-1 heading.
-
-## Remaining packages
-
-Delete the component CSS that a shared class replaces. All texts are in place: `tools.common.results` and `tools.common.status` (`added`, `saved`, `rowDeleted`, `rowRestored`, `blankRow`).
-
-- **WP2 Lists**: CheckableList, ClearRestore, CutList, ShoppingList and tests. Undo for a deleted row with the Restore label, delete button away from the check button, two-line rows under 480px with full names, sticky total, blank rows refused (saved ones kept), focus back to the first field after adding, a status message.
-- **WP3 Board foot**: BoardFoot, Tally and tests. Results visible above the fields, undo for a deleted tally row, status messages for Add to tally and Save species. Tests find the outputs by the names Cost, With taxes, Tally.
-- **WP4 Calculator, Leveler** and tests. Display and keys visible together in landscape, keys at least 44px at 360px wide, key labels that survive 200% text, large angle and a full-width verdict using text and colour. Calculator tests take the 1st and 2nd status elements.
-- **WP5 Converter, Spacing, Triangle, TapDrillChart** and tests. Results visible above the fields. Converter and Spacing tests expect exact texts inside one status and no Restore button; Triangle tests read definition elements. Spacing can list up to 1,000 centres.
-- **WP6 ToolList, Settings, About** and tests. Tiles in 2 columns on phones, 5 on desktop; About links at least 44px high.
