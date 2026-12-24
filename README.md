@@ -49,14 +49,6 @@ Needs Node 24 or later.
 
 `check:offline` needs a build first, and once: `npx playwright install chromium`.
 
-## Publish on Vercel
-
-1. Push the repository to GitHub.
-2. In Vercel, import it with the project name `the-woodworker-toolbox`. That gives `the-woodworker-toolbox.vercel.app` if the name is free. `vercel.json` holds the build settings.
-3. On a real phone, test the leveler, then install the app and open it offline.
-
-Keep the address once people use the app: lists are saved per web address, so users of a new address start with empty lists.
-
 ## Licence
 
 Copyright (C) 2026 Jason Mejane
