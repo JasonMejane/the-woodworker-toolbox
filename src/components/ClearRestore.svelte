@@ -3,6 +3,7 @@
 
   let cleared = $state.raw(null)
   const isEmpty = $derived(value.length === 0)
+  const canRestore = $derived(isEmpty && cleared !== null)
 
   function clearValue() {
     cleared = value
@@ -15,8 +16,12 @@
   }
 </script>
 
-{#if isEmpty && cleared !== null}
-  <button type="button" class="button" onclick={restoreValue}>{restoreLabel}</button>
-{:else}
-  <button type="button" class="button danger" disabled={isEmpty} onclick={clearValue}>{clearLabel}</button>
-{/if}
+<!-- A single button for both: replacing it would lose the keyboard focus. -->
+<button
+  type="button"
+  class={['button', { danger: !canRestore }]}
+  disabled={isEmpty && !canRestore}
+  onclick={canRestore ? restoreValue : clearValue}
+>
+  {canRestore ? restoreLabel : clearLabel}
+</button>

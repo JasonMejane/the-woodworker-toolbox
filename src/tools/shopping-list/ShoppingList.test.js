@@ -68,8 +68,17 @@ describe('ShoppingList', () => {
     await press(t('tools.common.buttons.clear'))
     expect(stored()).toEqual([])
     expect(total()).toHaveTextContent('$0.00')
-    await press(t('tools.common.buttons.restore'))
+    await press(t('tools.common.list.restoreAll'))
     expect(stored()).toHaveLength(1)
+    expect(total()).toHaveTextContent('$10.00')
+  })
+
+  it('updates the total when a row is deleted and restored', async () => {
+    mount()
+    await addPurchase('glue', '5', '2')
+    await press(t('tools.common.list.remove'))
+    expect(total()).toHaveTextContent('$0.00')
+    await press(t('tools.common.list.restore'))
     expect(total()).toHaveTextContent('$10.00')
   })
 })

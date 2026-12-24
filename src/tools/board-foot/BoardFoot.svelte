@@ -33,6 +33,8 @@
   let thickness = $state(1)
   let species = $state.raw(loadData('species', []))
   let tally = $state.raw(loadData('boardFootTally', []))
+  // A new object each time, so that the same message is announced again.
+  let status = $state.raw({ text: '' })
 
   const boardFeet = $derived(computeBoardFeet({ thickness, width: parseNumber(width), length: parseNumber(length), lengthUnit }))
   const cost = $derived(computeCost(boardFeet, parseNumber(price)))
@@ -50,10 +52,12 @@
 
   function storeSpecies() {
     species = saveSpecies(species, { name: speciesName, price: parseNumber(price) })
+    status = { text: t('tools.common.status.saved') }
   }
 
   function addToTally() {
     tally = [...tally, { bF: boardFeet, price: parseNumber(price), species: speciesName.trim() || null }]
+    status = { text: t('tools.common.status.added') }
   }
 </script>
 
@@ -61,68 +65,73 @@
   <p>{label}: <output class="value" aria-label={label}>{text}</output></p>
 {/snippet}
 
-<div class="fields">
-  <div class="field">
-    <label for="{id}-species">{t('tools.boardFoot.species')}</label>
-    <input
-      id="{id}-species"
-      type="text"
-      list="{id}-saved"
-      placeholder={t('tools.boardFoot.speciesPlaceholder')}
-      bind:value={() => speciesName, selectSpecies}
-    />
-    <datalist id="{id}-saved">
-      {#each species as entry (entry)}
-        <option value={entry.name}></option>
-      {/each}
-    </datalist>
+<div class="panes">
+  <div class="results">
+    {@render result(t('tools.boardFoot.boardFeet'), boardFeet)}
+    {@render result(t('tools.boardFoot.cost'), formatMoney(cost, settings.currency))}
+    {#if settings.taxes.isActivated}
+      {@render result(t('tools.boardFoot.costWithTaxes'), formatMoney(applyTaxes(cost, settings.taxes), settings.currency))}
+    {/if}
   </div>
-  <NumberField label="{currencySymbol(settings.currency)} / {t('tools.boardFoot.boardFoot')}" bind:value={price} />
-  <NumberField label={t('tools.boardFoot.length')} bind:value={length} />
-  <div class="field">
-    <label for="{id}-unit">{t('tools.boardFoot.lengthUnit')}</label>
-    <select id="{id}-unit" bind:value={lengthUnit}>
-      <option value="ft">{t('tools.boardFoot.feet')}</option>
-      <option value="in">{t('tools.boardFoot.inch')}</option>
-    </select>
+  <div>
+    <div class="fields" oninput={() => (status = { text: '' })}>
+      <div class="field">
+        <label for="{id}-species">{t('tools.boardFoot.species')}</label>
+        <input
+          id="{id}-species"
+          type="text"
+          list="{id}-saved"
+          placeholder={t('tools.boardFoot.speciesPlaceholder')}
+          bind:value={() => speciesName, selectSpecies}
+        />
+        <datalist id="{id}-saved">
+          {#each species as entry (entry)}
+            <option value={entry.name}></option>
+          {/each}
+        </datalist>
+      </div>
+      <NumberField label="{currencySymbol(settings.currency)} / {t('tools.boardFoot.boardFoot')}" bind:value={price} />
+      <NumberField label={t('tools.boardFoot.length')} bind:value={length} />
+      <div class="field">
+        <label for="{id}-unit">{t('tools.boardFoot.lengthUnit')}</label>
+        <select id="{id}-unit" bind:value={lengthUnit}>
+          <option value="ft">{t('tools.boardFoot.feet')}</option>
+          <option value="in">{t('tools.boardFoot.inch')}</option>
+        </select>
+      </div>
+      <NumberField label={t('tools.boardFoot.width')} unit={t('tools.boardFoot.inch')} bind:value={width} />
+      <div class="field">
+        <label for="{id}-thickness">{t('tools.boardFoot.thickness')} ({t('tools.boardFoot.inch')})</label>
+        <select id="{id}-thickness" bind:value={thickness}>
+          {#each THICKNESSES as [inches, quarters] (inches)}
+            <option value={inches}>{quarters}</option>
+          {/each}
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="button primary" onclick={addToTally}>{t('tools.boardFoot.tally.add')}</button>
+      <button type="button" class="button" disabled={!speciesName.trim()} onclick={storeSpecies}>{t('tools.boardFoot.saveSpecies')}</button>
+    </div>
+    <p class="notice" role="status">
+      {#key status}<span>{status.text}</span>{/key}
+    </p>
   </div>
-  <NumberField label={t('tools.boardFoot.width')} unit={t('tools.boardFoot.inch')} bind:value={width} />
-  <div class="field">
-    <label for="{id}-thickness">{t('tools.boardFoot.thickness')} ({t('tools.boardFoot.inch')})</label>
-    <select id="{id}-thickness" bind:value={thickness}>
-      {#each THICKNESSES as [inches, quarters] (inches)}
-        <option value={inches}>{quarters}</option>
-      {/each}
-    </select>
-  </div>
-</div>
-
-<div class="results">
-  {@render result(t('tools.boardFoot.boardFeet'), boardFeet)}
-  {@render result(t('tools.boardFoot.cost'), formatMoney(cost, settings.currency))}
-  {#if settings.taxes.isActivated}
-    {@render result(t('tools.boardFoot.costWithTaxes'), formatMoney(applyTaxes(cost, settings.taxes), settings.currency))}
-  {/if}
-</div>
-
-<div class="actions">
-  <button type="button" class="button" disabled={!speciesName.trim()} onclick={storeSpecies}>{t('tools.boardFoot.saveSpecies')}</button>
-  <button type="button" class="button" onclick={addToTally}>{t('tools.boardFoot.tally.add')}</button>
 </div>
 
 <Tally bind:tally {t} {settings} />
 
 <style>
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  /* Breaks only an amount too long for the screen, with very large text. */
+  .value {
+    overflow-wrap: anywhere;
   }
 
   .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 0;
+  }
+
+  .actions .button {
+    flex: 1 1 auto;
   }
 </style>

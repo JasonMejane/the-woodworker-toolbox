@@ -18,8 +18,8 @@
     display: block;
     width: 100%;
     min-height: 60svh;
-    margin-bottom: 12px;
-    padding: 10px;
+    margin-bottom: var(--space-m);
+    padding: var(--space-m);
     resize: vertical;
   }
 </style>

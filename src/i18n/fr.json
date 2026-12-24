@@ -17,6 +17,8 @@
     "source": "Code source (GPL-3.0)"
   },
   "settings": {
+    "general": "Général",
+    "prices": "Prix",
     "currency": "Devise (pour les calculs de prix)",
     "lang": "Langue de l'application",
     "taxes": {
@@ -87,9 +89,11 @@
         "add": "Ajouter une ligne",
         "check": "Cocher la ligne",
         "uncheck": "Décocher la ligne",
-        "remove": "Supprimer la ligne"
+        "remove": "Supprimer la ligne",
+        "restore": "Restaurer la ligne",
+        "restoreAll": "Restaurer la liste",
+        "empty": "Rien pour l'instant. Ajoutez une première ligne ci-dessus."
       },
-      "results": "Résultats",
       "status": {
         "added": "Ajouté",
         "saved": "Enregistré",
@@ -99,7 +103,7 @@
       }
     },
     "converter": {
-      "desc": "Entrez une valeur parmi les suivantes :",
+      "desc": "Entrez une valeur parmi les suivantes :",
       "ftIn": "Pi Po (fraction)",
       "ftInInput": "Pi Po (décimal ou fraction)",
       "inchesDec": "Pouces (décimal)",
@@ -147,7 +151,7 @@
       "tapSize": "Taraud / Vis"
     },
     "triangle": {
-      "desc": "Entrez deux valeurs parmi les suivantes :",
+      "desc": "Entrez deux valeurs parmi les suivantes :",
       "impossible": "Aucun triangle rectangle n'a ces valeurs.",
       "angles": "x et y doivent totaliser 90°.",
       "image": "Triangle rectangle : x est l'angle entre A et C"

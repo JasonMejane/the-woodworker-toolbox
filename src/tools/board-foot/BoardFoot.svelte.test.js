@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
 import { createTranslator } from '../../lib/i18n.js'
 import BoardFoot from './BoardFoot.svelte'
 
@@ -54,6 +55,29 @@ describe('results', () => {
     expect(field('€ / board foot')).toBeInTheDocument()
     expect(result('Cost')).toHaveTextContent('€0.00')
     expect(screen.queryByRole('status', { name: 'With taxes' })).not.toBeInTheDocument()
+  })
+})
+
+describe('adding and saving', () => {
+  it('has one primary button, which announces each addition', async () => {
+    const { container } = renderTool()
+    expect(container.querySelectorAll('.primary')).toHaveLength(1)
+    const add = screen.getByRole('button', { name: 'Add to tally' })
+    expect(add).toHaveClass('primary')
+    await fireEvent.click(add)
+    const announced = screen.getByText('Added')
+    expect(announced.closest('[role="status"]')).toBeInTheDocument()
+    await fireEvent.click(add)
+    expect(screen.getByText('Added')).not.toBe(announced)
+  })
+
+  it('announces a saved species until the next input', async () => {
+    renderTool()
+    await type('Species', 'Oak')
+    await press("Save/Update species' price")
+    expect(screen.getByText('Saved')).toBeInTheDocument()
+    await typePrice('5')
+    expect(screen.queryByText('Saved')).not.toBeInTheDocument()
   })
 })
 
@@ -160,6 +184,75 @@ describe('tally', () => {
     await press('Restore tally')
     expect(rows()).toHaveLength(1)
     expect(stored('boardFootTally')).toHaveLength(1)
+  })
+
+  describe('deleting a row', () => {
+    const entries = ['Oak', 'Ash', 'Elm'].map((species) => ({ bF: 1, price: 2, species }))
+    const speciesSaved = () => stored('boardFootTally').map((entry) => entry.species)
+    const deleteRow = (index) => fireEvent.click(within(rows()[index]).getByRole('button', { name: 'Delete row' }))
+
+    function saveInOtherWindow(tally) {
+      localStorage.setItem('twwt-boardFootTally', JSON.stringify(tally))
+      window.dispatchEvent(new StorageEvent('storage', { key: 'twwt-boardFootTally' }))
+      flushSync()
+    }
+
+    beforeEach(() => localStorage.setItem('twwt-boardFootTally', JSON.stringify(entries)))
+
+    it('can be undone, at the original position', async () => {
+      renderTool()
+      await deleteRow(1)
+      expect(speciesSaved()).toEqual(['Oak', 'Elm'])
+      expect(screen.getByText('Row deleted')).toBeInTheDocument()
+      await press('Restore row')
+      expect(rows()[1]).toHaveTextContent('Ash')
+      expect(speciesSaved()).toEqual(['Oak', 'Ash', 'Elm'])
+      expect(screen.getByText('Row restored')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Restore row' })).not.toBeInTheDocument()
+    })
+
+    it('keeps the focus on Restore, then on the restored row', async () => {
+      renderTool()
+      await deleteRow(1)
+      expect(screen.getByRole('button', { name: 'Restore row' })).toHaveFocus()
+      await press('Restore row')
+      expect(within(rows()[1]).getByRole('button', { name: 'Delete row' })).toHaveFocus()
+    })
+
+    it('can be undone for the only row', async () => {
+      localStorage.setItem('twwt-boardFootTally', JSON.stringify([entries[0]]))
+      renderTool()
+      await deleteRow(0)
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
+      await press('Restore row')
+      expect(speciesSaved()).toEqual(['Oak'])
+    })
+
+    it('keeps what another window saved before the undo', async () => {
+      renderTool()
+      await deleteRow(1)
+      saveInOtherWindow([entries[0], entries[2], { bF: 3, price: 4, species: 'Fir' }])
+      await press('Restore row')
+      expect(speciesSaved()).toEqual(['Oak', 'Ash', 'Elm', 'Fir'])
+    })
+
+    it('cannot be undone any more once the tally is cleared', async () => {
+      renderTool()
+      await deleteRow(1)
+      await press('Clear tally')
+      expect(screen.queryByRole('button', { name: 'Restore row' })).not.toBeInTheDocument()
+      await press('Restore tally')
+      expect(speciesSaved()).toEqual(['Oak', 'Elm'])
+    })
+
+    it('does not announce a restored row again after a clear and a restore', async () => {
+      renderTool()
+      await deleteRow(1)
+      await press('Restore row')
+      await press('Clear tally')
+      await press('Restore tally')
+      expect(screen.queryByText('Row restored')).not.toBeInTheDocument()
+    })
   })
 
   it('survives a remount', async () => {

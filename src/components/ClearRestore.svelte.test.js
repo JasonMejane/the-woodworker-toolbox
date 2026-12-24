@@ -42,6 +42,15 @@ describe('ClearRestore', () => {
     expect(button(RESTORE)).not.toBeInTheDocument()
   })
 
+  it('keeps the focus on the button after a clear and a restore', async () => {
+    renderBound(['oak'])
+    button(CLEAR).focus()
+    await fireEvent.click(button(CLEAR))
+    expect(button(RESTORE)).toHaveFocus()
+    await fireEvent.click(button(RESTORE))
+    expect(button(CLEAR)).toHaveFocus()
+  })
+
   it('drops Restore once there are new entries', async () => {
     const props = renderBound(['oak'])
     await fireEvent.click(button(CLEAR))

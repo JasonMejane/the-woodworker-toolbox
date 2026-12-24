@@ -27,15 +27,30 @@ beforeEach(() => {
 })
 
 describe('a save made in another window', () => {
-  it.each([
+  const lists = [
     ['Cut list', CutList, 'cutlist', { length: '10', width: '2', qty: 1, checked: false }],
     ['Shopping list', ShoppingList, 'shoplist', { name: 'glue', price: 3, qty: 1, checked: false }],
-  ])('is kept when the %s saves next', async (_name, Tool, key, row) => {
+  ]
+
+  it.each(lists)('is kept when the %s saves next', async (_name, Tool, key, row) => {
     render(Tool, { props: { t, settings } })
     saveInOtherWindow(key, [row])
+    await fireEvent.input(screen.getAllByLabelText(t('tools.shopList.qty'))[0], { target: { value: '7' } })
     await click(t('tools.common.list.add'))
     expect(read(key)).toHaveLength(2)
     expect(read(key)[0]).toEqual(row)
+  })
+
+  it.each(lists)('is kept when the %s restores a deleted row', async (_name, Tool, key, row) => {
+    localStorage.setItem(`twwt-${key}`, JSON.stringify([row, { ...row, qty: 2 }]))
+    render(Tool, { props: { t, settings } })
+    await fireEvent.click(screen.getAllByRole('button', { name: t('tools.common.list.remove') })[0])
+    saveInOtherWindow(key, [
+      { ...row, qty: 5 },
+      { ...row, qty: 6 },
+    ])
+    await click(t('tools.common.list.restore'))
+    expect(read(key).map(({ qty }) => qty)).toEqual([1, 5, 6])
   })
 
   it('shows up in the note pad', () => {

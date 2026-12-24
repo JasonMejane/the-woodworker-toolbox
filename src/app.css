@@ -152,8 +152,7 @@ textarea {
 
 /* Buttons */
 
-.button,
-button.primary {
+.button {
   min-height: var(--control);
   min-width: var(--control);
   padding: 0 var(--space-l);
@@ -176,8 +175,7 @@ a.button {
   border-color: var(--danger-text);
 }
 
-.button.primary,
-button.primary {
+.button.primary {
   color: var(--on-accent);
   background: var(--accent);
 }
@@ -209,6 +207,11 @@ button.primary {
   margin: 0;
 }
 
+/* Stays on the right when it wraps below its label. */
+.results p > .value {
+  margin-left: auto;
+}
+
 .results dl {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -232,6 +235,14 @@ button.primary {
 
 .message {
   color: var(--danger-text);
+}
+
+/* The height is kept, so that a message does not move what follows. */
+.notice {
+  min-height: 1.45em;
+  margin: var(--space-xs) 0;
+  font-weight: 700;
+  color: var(--success);
 }
 
 /* Lists */

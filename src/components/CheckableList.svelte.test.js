@@ -29,7 +29,11 @@ function renderList(initial = []) {
 const row = (name, checked = false) => ({ count: 1, name, checked })
 const names = (items) => items.map((item) => item.name)
 const rows = () => screen.queryAllByRole('listitem')
-const press = (scope, action) => fireEvent.click(within(scope).getByRole('button', { name: `tools.common.list.${action}` }))
+const button = (scope, action) => within(scope).getByRole('button', { name: `tools.common.list.${action}` })
+const press = (scope, action) => fireEvent.click(button(scope, action))
+const restoreRow = () => screen.queryByRole('button', { name: 'tools.common.list.restore' })
+const restoreList = () => screen.queryByRole('button', { name: 'tools.common.list.restoreAll' })
+const message = (key) => screen.queryByText(`tools.common.status.${key}`)
 const type = (scope, label, value) => fireEvent.input(within(scope).getByLabelText(label), { target: { value } })
 
 describe('CheckableList', () => {
@@ -52,10 +56,43 @@ describe('CheckableList', () => {
     expect(names(props.items)).toEqual(['nails'])
   })
 
-  it('allows an empty row', async () => {
-    const { props, form } = renderList()
+  it.each([
+    ['nothing typed', ''],
+    ['only spaces', '  '],
+  ])('refuses a blank row: %s', async (_case, name) => {
+    const { props, form } = renderList([{ count: null, name: '', checked: false }])
+    await type(form, 'Name', name)
     await press(form, 'add')
-    expect(props.items).toEqual([{ count: null, name: '', checked: false }])
+    expect(props.items).toHaveLength(1)
+    expect(message('blankRow')).toHaveClass('message')
+    expect(form.querySelector('input')).toHaveFocus()
+  })
+
+  it('accepts a row with a single field filled, even with 0', async () => {
+    const { props, form } = renderList()
+    await type(form, 'Count', '0')
+    await press(form, 'add')
+    expect(props.items).toEqual([{ count: 0, name: '', checked: false }])
+  })
+
+  it('reports each added row and returns to the first field', async () => {
+    const { form } = renderList()
+    await type(form, 'Name', 'glue')
+    await press(form, 'add')
+    const first = message('added')
+    expect(form.querySelector('input')).toHaveFocus()
+    await type(form, 'Name', 'wax')
+    await press(form, 'add')
+    // A new element, or a screen reader would not repeat the same words.
+    expect(message('added')).not.toBe(first)
+  })
+
+  it('keeps a row name on one line of text', async () => {
+    const { props } = renderList([row('glue')])
+    const name = within(rows()[0]).getByLabelText('Name')
+    expect(await fireEvent.keyDown(name, { key: 'Enter' })).toBe(false)
+    await type(rows()[0], 'Name', 'wood\nglue')
+    expect(props.items[0].name).toBe('wood glue')
   })
 
   it('edits an unchecked row in place', async () => {
@@ -85,5 +122,81 @@ describe('CheckableList', () => {
     expect(names(props.items)).toEqual(['a', 'c', 'd'])
     await press(rows()[2], 'remove')
     expect(names(props.items)).toEqual(['a', 'c'])
+  })
+
+  it('restores a deleted row to its place, once', async () => {
+    const { props } = renderList([row('a'), row('b'), row('c', true)])
+    await press(rows()[0], 'remove')
+    expect(message('rowDeleted')).toBeInTheDocument()
+    await fireEvent.click(restoreRow())
+    expect(names(props.items)).toEqual(['a', 'b', 'c'])
+    expect(message('rowRestored')).toBeInTheDocument()
+    expect(restoreRow()).not.toBeInTheDocument()
+    expect(button(rows()[0], 'check')).toHaveFocus()
+    await type(rows()[0], 'Name', 'edited')
+    expect(props.items[0].name).toBe('edited')
+  })
+
+  it('still restores a deleted row after another one is added', async () => {
+    const { props, form } = renderList([row('a'), row('b')])
+    await press(rows()[0], 'remove')
+    await type(form, 'Name', 'new')
+    await press(form, 'add')
+    await fireEvent.click(restoreRow())
+    expect(names(props.items)).toEqual(['a', 'b', 'new'])
+  })
+
+  it('offers only one Restore after a delete and a clear, for the cleared rows', async () => {
+    const { props } = renderList([row('a'), row('b')])
+    await press(rows()[0], 'remove')
+    const clear = screen.getByRole('button', { name: 'tools.common.buttons.clear' })
+    clear.focus()
+    await fireEvent.click(clear)
+    expect(props.items).toEqual([])
+    expect(restoreRow()).not.toBeInTheDocument()
+    expect(restoreList()).toHaveFocus()
+    await fireEvent.click(restoreList())
+    expect(names(props.items)).toEqual(['b'])
+    expect(message('rowRestored')).not.toBeInTheDocument()
+  })
+
+  it('names the two undos differently when both are offered', async () => {
+    const { props, form } = renderList([row('a')])
+    await fireEvent.click(screen.getByRole('button', { name: 'tools.common.buttons.clear' }))
+    await type(form, 'Name', 'new')
+    await press(form, 'add')
+    await press(rows()[0], 'remove')
+    expect(restoreRow()).toBeInTheDocument()
+    await fireEvent.click(restoreList())
+    expect(names(props.items)).toEqual(['a'])
+    expect(restoreRow()).not.toBeInTheDocument()
+  })
+
+  it('says that the list is empty until it has a row', async () => {
+    const { form } = renderList()
+    expect(screen.getByText('tools.common.list.empty')).toBeInTheDocument()
+    await type(form, 'Name', 'glue')
+    await press(form, 'add')
+    expect(screen.queryByText('tools.common.list.empty')).not.toBeInTheDocument()
+    await press(rows()[0], 'check')
+    expect(screen.queryByText('tools.common.list.empty')).not.toBeInTheDocument()
+  })
+
+  it('moves the focus to a neighbour after a delete, and to Restore after the last one', async () => {
+    renderList([row('a'), row('b'), row('c')])
+    await press(rows()[1], 'remove')
+    expect(button(rows()[1], 'remove')).toHaveFocus()
+    await press(rows()[1], 'remove')
+    expect(button(rows()[0], 'remove')).toHaveFocus()
+    await press(rows()[0], 'remove')
+    expect(restoreRow()).toHaveFocus()
+  })
+
+  it('moves the focus to a neighbour after a check, and to the moved row after the last one', async () => {
+    renderList([row('a'), row('b')])
+    await press(rows()[0], 'check')
+    expect(button(rows()[0], 'check')).toHaveFocus()
+    await press(rows()[0], 'check')
+    expect(button(rows()[0], 'uncheck')).toHaveFocus()
   })
 })
