@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/svelte'
+import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { createTranslator } from '../../lib/i18n.js'
 import BoardFoot from './BoardFoot.svelte'
@@ -24,6 +24,7 @@ async function typeBoard(length = '8') {
 }
 
 beforeEach(() => localStorage.clear())
+afterEach(() => vi.restoreAllMocks())
 
 describe('results', () => {
   it('shows feet, cost and cost with taxes', async () => {
@@ -58,9 +59,41 @@ describe('results', () => {
   })
 })
 
+describe('announcing the result', () => {
+  const wait = () => act(() => vi.advanceTimersByTime(1000))
+  const announcement = (text) => screen.queryByText(text, { selector: '[role="status"]' })
+
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('names the board feet, then the cost once there is a price, after a pause', async () => {
+    renderTool()
+    await typeBoard()
+    expect(announcement('Board feet: 4')).toBeNull()
+    await wait()
+    expect(announcement('Board feet: 4')).toBeInTheDocument()
+    await typePrice('5')
+    await wait()
+    expect(announcement('Cost: $20.00')).toBeInTheDocument()
+  })
+
+  it('is silent while there is no board', async () => {
+    renderTool()
+    await typePrice('5')
+    await wait()
+    expect(announcement(/:/)).toBeNull()
+  })
+
+  it('leaves the results that change at each key press out of the live messages', () => {
+    renderTool()
+    for (const name of ['Board feet', 'Cost', 'With taxes']) expect(result(name)).toHaveAttribute('aria-live', 'off')
+  })
+})
+
 describe('adding and saving', () => {
   it('has one primary button, which announces each addition', async () => {
     const { container } = renderTool()
+    await typeBoard()
     expect(container.querySelectorAll('.primary')).toHaveLength(1)
     const add = screen.getByRole('button', { name: 'Add to tally' })
     expect(add).toHaveClass('primary')
@@ -69,6 +102,30 @@ describe('adding and saving', () => {
     expect(announced.closest('[role="status"]')).toBeInTheDocument()
     await fireEvent.click(add)
     expect(screen.getByText('Added')).not.toBe(announced)
+  })
+
+  it('refuses an empty board, until something is typed', async () => {
+    renderTool()
+    await fireEvent.change(field('Thickness (in)'), { target: { selectedIndex: 5 } })
+    await type('Species', ' ')
+    await press('Add to tally')
+    expect(stored('boardFootTally')).toEqual([])
+    expect(screen.getByText('Fill in at least one field.')).toHaveClass('message')
+    expect(field('Species')).toHaveFocus()
+    await type('Length', '8')
+    expect(screen.queryByText('Fill in at least one field.')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['Species', 'Oak'],
+    ['$ / board foot', '5'],
+    ['Length', '8'],
+    ['Width (in)', '0'],
+  ])('accepts a board with only its %s', async (name, value) => {
+    renderTool()
+    await type(name, value)
+    await press('Add to tally')
+    expect(stored('boardFootTally')).toHaveLength(1)
   })
 
   it('announces a saved species until the next input', async () => {
@@ -165,17 +222,17 @@ describe('tally', () => {
     expect(result('Tally')).toHaveTextContent('$1.14')
   })
 
-  it('accepts an empty board and hides the taxed total when off', async () => {
+  it('hides the taxed total when off', async () => {
     renderTool({ taxes: { isActivated: false, value: 15 } })
+    await typeBoard()
     await press('Add to tally')
-    expect(stored('boardFootTally')).toEqual([{ bF: 0, price: 0, species: null }])
     expect(screen.queryByRole('status', { name: 'Tally With taxes' })).not.toBeInTheDocument()
   })
 
   it('deletes a row, clears and restores', async () => {
     renderTool()
     await addTwoEntries()
-    await fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Delete row' }))
+    await fireEvent.click(within(rows()[0]).getByRole('button', { name: /^Delete row/ }))
     expect(rows()).toHaveLength(1)
     expect(result('Tally')).toHaveTextContent('$4.00')
     await press('Clear tally')
@@ -189,7 +246,7 @@ describe('tally', () => {
   describe('deleting a row', () => {
     const entries = ['Oak', 'Ash', 'Elm'].map((species) => ({ bF: 1, price: 2, species }))
     const speciesSaved = () => stored('boardFootTally').map((entry) => entry.species)
-    const deleteRow = (index) => fireEvent.click(within(rows()[index]).getByRole('button', { name: 'Delete row' }))
+    const deleteRow = (index) => fireEvent.click(within(rows()[index]).getByRole('button', { name: /^Delete row/ }))
 
     function saveInOtherWindow(tally) {
       localStorage.setItem('twwt-boardFootTally', JSON.stringify(tally))
@@ -211,12 +268,26 @@ describe('tally', () => {
       expect(screen.queryByRole('button', { name: 'Restore row' })).not.toBeInTheDocument()
     })
 
+    it('does not scroll', async () => {
+      renderTool()
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+      await deleteRow(1)
+      expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
+    })
+
+    it('names each delete button after its row', () => {
+      localStorage.setItem('twwt-boardFootTally', JSON.stringify([entries[0], { bF: 1, price: 2, species: null }]))
+      renderTool()
+      const names = screen.getAllByRole('button', { name: /^Delete row/ }).map((element) => element.getAttribute('aria-label'))
+      expect(names).toEqual(['Delete row 1: Oak', 'Delete row 2'])
+    })
+
     it('keeps the focus on Restore, then on the restored row', async () => {
       renderTool()
       await deleteRow(1)
       expect(screen.getByRole('button', { name: 'Restore row' })).toHaveFocus()
       await press('Restore row')
-      expect(within(rows()[1]).getByRole('button', { name: 'Delete row' })).toHaveFocus()
+      expect(within(rows()[1]).getByRole('button', { name: /^Delete row/ })).toHaveFocus()
     })
 
     it('can be undone for the only row', async () => {

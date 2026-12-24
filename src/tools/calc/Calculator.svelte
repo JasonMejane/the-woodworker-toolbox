@@ -3,7 +3,7 @@
   import ClearRestore from '../../components/ClearRestore.svelte'
   import { loadData, saveData, watchData } from '../../lib/storage.js'
   import { emptyState, pressKey } from './keypad.js'
-  import { FUNCTION_KEYS, MAIN_KEYS } from './keys.js'
+  import { formatTokens, FUNCTION_KEYS, MAIN_KEYS } from './keys.js'
   import { addToMemory } from './memory.js'
 
   let { t } = $props()
@@ -50,7 +50,7 @@
       <div class="formula">
         <abbr title={t('tools.calc.degreesHint')}>{t('tools.calc.degrees')}</abbr>
         <div class="expression">
-          <output>{calculation.tokens.join('')}<span aria-hidden="true">_</span></output>
+          <output>{formatTokens(calculation.tokens)}<span aria-hidden="true">_</span></output>
         </div>
       </div>
       <output class={calculation.isError ? 'message' : 'value'}>{calculation.isError ? t('tools.calc.error') : calculation.result}</output>
@@ -80,7 +80,7 @@
     <ul class="list" bind:this={history}>
       {#each memory as entry (entry)}
         <li>
-          <span class="entry">{entry.tokens.join('')} = <strong>{entry.result}</strong></span>
+          <span class="entry">{formatTokens(entry.tokens)} = <strong>{entry.result}</strong></span>
           <button type="button" class="button reuse" aria-label={t('tools.calc.load')} onclick={() => reuseEntry(entry)}>↷</button>
           <button type="button" class="button danger" aria-label={t('tools.calc.remove')} onclick={() => removeEntry(entry)}>✕</button>
         </li>
@@ -170,6 +170,11 @@
     border-color: var(--border);
   }
 
+  /* The symbol is wider than its key in large text. */
+  .keypad .backspace {
+    font-size: min(1.25rem, 9cqi);
+  }
+
   .zero,
   .equals {
     grid-column: span 2;
@@ -234,6 +239,33 @@
 
       .keypad .button {
         min-height: 48px;
+      }
+
+      .keypad:last-child {
+        grid-area: main;
+      }
+    }
+  }
+
+  /* Small phones held sideways: the functions go below, in the full width. */
+  @media (max-height: 480px) {
+    @container (24em <= width < 32em) {
+      .machine {
+        grid-template: 'display main' 'functions functions' / minmax(0, 2fr) minmax(236px, 3fr);
+        gap: var(--space-s);
+      }
+
+      /* As high as four rows of keys. */
+      .display {
+        height: 188px;
+      }
+
+      .keypad .button {
+        min-height: 44px;
+      }
+
+      .keypad:has(.function) {
+        grid-area: functions;
       }
 
       .keypad:last-child {

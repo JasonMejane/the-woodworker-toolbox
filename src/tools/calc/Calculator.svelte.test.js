@@ -33,15 +33,15 @@ describe('Calculator', () => {
     renderCalculator()
     await press('sin', '3', '0', ')', '=')
     expect(result()).toHaveTextContent('0.5')
-    await press('Clear', 'cos', 'tan', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '√', 'Power', '/', '*', '-', '(', '%', 'π', '.', '4', '5', '6', '7')
+    await press('Clear', 'cos', 'tan', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '√', 'Power', '÷', '×', '-', '(', '%', 'π', '.', '4', '5', '6', '7')
     await press('8', '9', 'Delete last')
-    expect(display()).toHaveTextContent('cos(tan(asin(acos(atan(√(^/*-(%π.45678_')
+    expect(display()).toHaveTextContent('cos(tan(asin(acos(atan(√(^÷×-(%π.45678_')
     expect(screen.getByTitle(t('tools.calc.degreesHint'))).toHaveTextContent('DEG')
   })
 
   it('reports an invalid formula and does not remember it', async () => {
     renderCalculator()
-    await press('5', '*', '=')
+    await press('5', '×', '=')
     expect(result()).toHaveTextContent(t('tools.calc.error'))
     expect(entries()).toHaveLength(0)
   })
@@ -102,6 +102,17 @@ describe('Calculator', () => {
     await press('Restore')
     expect(entries()).toHaveLength(1)
     expect(stored()).toHaveLength(1)
+  })
+
+  it('shows × and ÷ but keeps * and / in the saved history', async () => {
+    localStorage.setItem('twwt-calcMemory', JSON.stringify([{ tokens: ['6', '*', '4', '/', '3'], result: '8' }]))
+    renderCalculator()
+    expect(entries()[0]).toHaveTextContent('6×4÷3 = 8')
+    await press('Reuse calculation')
+    expect(display()).toHaveTextContent('6×4÷3_')
+    await press('×', '2', '=')
+    expect(result()).toHaveTextContent('16')
+    expect(stored()[0]).toEqual({ tokens: ['6', '*', '4', '/', '3', '*', '2'], result: '16' })
   })
 
   it('ignores stored entries it cannot read', () => {

@@ -29,7 +29,7 @@ describe('CutList', () => {
     expect(stored()).toEqual([{ length: '30 1/2', width: '4', qty: 2, checked: false }])
     await type(rows()[0], 'Width', '5')
     expect(stored()[0].width).toBe('5')
-    await press(t('tools.common.list.check'))
+    await press(/^Check row/)
     expect(stored()[0].checked).toBe(true)
     unmount()
     mount()
@@ -50,12 +50,20 @@ describe('CutList', () => {
     expect(stored()[0].length).toBe('31')
   })
 
+  it('names the buttons of a row after its length and width', async () => {
+    mount()
+    await addCut('30', '4', '2')
+    await addCut('20', '', '1')
+    expect(button('Delete row 1: 30 × 4')).toBeInTheDocument()
+    expect(button('Delete row 2: 20')).toBeInTheDocument()
+  })
+
   it('saves a delete and its undo', async () => {
     mount()
     await addCut('30', '4', '2')
     await addCut('20', '3', '1')
     const before = stored()
-    await press(t('tools.common.list.remove'), within(rows()[0]))
+    await press(/^Delete row/, within(rows()[0]))
     expect(stored()).toEqual([before[1]])
     await press(t('tools.common.list.restore'))
     expect(stored()).toEqual(before)

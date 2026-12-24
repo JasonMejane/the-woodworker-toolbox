@@ -1,6 +1,6 @@
 <script>
-  import { flushSync } from 'svelte'
   import ClearRestore from '../../components/ClearRestore.svelte'
+  import { labelRowAction } from '../../components/labelRowAction.js'
   import UndoDelete from '../../components/UndoDelete.svelte'
   import { formatMoney } from '../../lib/money.js'
   import { applyTaxes } from '../../lib/settings.js'
@@ -21,8 +21,9 @@
   }
 
   function removeEntry(entry) {
-    flushSync(() => undo.remove(entry))
-    section.querySelector('.restore').focus()
+    undo.remove(entry)
+    // Sticky, so already in view. A scroll would put another row under the next tap.
+    section.querySelector('.restore').focus({ preventScroll: true })
   }
 
   function focusEntry(entry) {
@@ -43,10 +44,10 @@
 
   {#if tally.length}
     <div class="results">
-      <p>{title}: <output class="value" aria-label={title}>{money(total)}</output></p>
+      <p>{title}{t('tools.common.colon')} <output class="value" aria-label={title}>{money(total)}</output></p>
       {#if settings.taxes.isActivated}
         <p>
-          {t('tools.boardFoot.costWithTaxes')}:
+          {t('tools.boardFoot.costWithTaxes')}{t('tools.common.colon')}
           <output class="value" aria-label="{title} {t('tools.boardFoot.costWithTaxes')}">
             {money(applyTaxes(total, settings.taxes))}
           </output>
@@ -66,14 +67,19 @@
         </tr>
       </thead>
       <tbody role="rowgroup">
-        {#each tally as entry (entry)}
+        {#each tally as entry, index (entry)}
           <tr role="row">
             <td role="cell" class="species">{entry.species || t('tools.boardFoot.tally.unspecified')}</td>
             <td role="cell" class="price">{money(entry.price)} / {t('tools.boardFoot.bft')}</td>
             <td role="cell" class="feet">{entry.bF} {t('tools.boardFoot.bft')}</td>
             <td role="cell" class="cost">{money(computeCost(entry.bF, entry.price))}</td>
             <td role="cell" class="remove">
-              <button type="button" class="button danger" aria-label={t('tools.common.list.remove')} onclick={() => removeEntry(entry)}>
+              <button
+                type="button"
+                class="button danger"
+                aria-label={labelRowAction(t, 'remove', index + 1, entry.species)}
+                onclick={() => removeEntry(entry)}
+              >
                 ✕
               </button>
             </td>
@@ -90,6 +96,8 @@
   /* Holds the hidden table header, which would otherwise make the whole page scroll. */
   section {
     position: relative;
+    /* Keeps the margin of the undo bar inside the height that UndoDelete holds. */
+    display: flow-root;
   }
 
   .heading {
@@ -107,11 +115,6 @@
 
   .results {
     margin-bottom: var(--space-s);
-  }
-
-  /* Breaks only an amount too long for the screen, with very large text. */
-  .value {
-    overflow-wrap: anywhere;
   }
 
   table,
@@ -181,7 +184,7 @@
   }
 
   /* em: with a larger text size, the total would cover the rows. */
-  @media (min-height: 26em) {
+  @media (min-height: 26em) and (min-width: 20em) {
     .results {
       position: sticky;
       /* Cancels the padding of <main>, like the results of .panes. */
@@ -235,10 +238,6 @@
     td:last-child {
       width: calc(var(--control) + var(--space-s));
       padding-right: 0;
-    }
-
-    tbody tr {
-      border-bottom: 1px solid var(--line);
     }
 
     .feet::before {

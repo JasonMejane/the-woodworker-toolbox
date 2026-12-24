@@ -1,7 +1,7 @@
 // Rune compiled by the Svelte plugin; the lint config only knows it in *.svelte.js.
 /* global $state */
 import { render, screen, fireEvent, within } from '@testing-library/svelte'
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import CheckableList from './CheckableList.svelte'
 
 const columns = [
@@ -29,7 +29,7 @@ function renderList(initial = []) {
 const row = (name, checked = false) => ({ count: 1, name, checked })
 const names = (items) => items.map((item) => item.name)
 const rows = () => screen.queryAllByRole('listitem')
-const button = (scope, action) => within(scope).getByRole('button', { name: `tools.common.list.${action}` })
+const button = (scope, action) => within(scope).getByRole('button', { name: new RegExp(`^tools\\.common\\.list\\.${action}( |$)`) })
 const press = (scope, action) => fireEvent.click(button(scope, action))
 const restoreRow = () => screen.queryByRole('button', { name: 'tools.common.list.restore' })
 const restoreList = () => screen.queryByRole('button', { name: 'tools.common.list.restoreAll' })
@@ -37,6 +37,8 @@ const message = (key) => screen.queryByText(`tools.common.status.${key}`)
 const type = (scope, label, value) => fireEvent.input(within(scope).getByLabelText(label), { target: { value } })
 
 describe('CheckableList', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   it('adds the typed row last and empties the fields', async () => {
     const { props, form } = renderList([row('glue')])
     await type(form, 'Count', '4')
@@ -66,6 +68,13 @@ describe('CheckableList', () => {
     expect(props.items).toHaveLength(1)
     expect(message('blankRow')).toHaveClass('message')
     expect(form.querySelector('input')).toHaveFocus()
+  })
+
+  it('drops the blank row message as soon as something is typed', async () => {
+    const { form } = renderList()
+    await press(form, 'add')
+    await type(form, 'Name', 'g')
+    expect(message('blankRow')).not.toBeInTheDocument()
   })
 
   it('accepts a row with a single field filled, even with 0', async () => {
@@ -198,5 +207,37 @@ describe('CheckableList', () => {
     expect(button(rows()[0], 'check')).toHaveFocus()
     await press(rows()[0], 'check')
     expect(button(rows()[0], 'uncheck')).toHaveFocus()
+  })
+
+  it.each([
+    ['remove', 1, true],
+    ['remove', 0, false],
+    ['check', 1, true],
+  ])('scrolls after %s only for the keyboard (click count %i)', async (action, detail, preventScroll) => {
+    renderList([row('a'), row('b')])
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    await fireEvent.click(button(rows()[0], action), { detail })
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll })
+  })
+
+  it('names the buttons of a row after its number and its text', async () => {
+    renderList([row('glue'), row(' '), row('wax', true)])
+    const labels = screen.getAllByRole('button').map((element) => element.getAttribute('aria-label'))
+    expect(labels.filter(Boolean)).toEqual([
+      'tools.common.list.check 1tools.common.colon glue',
+      'tools.common.list.remove 1tools.common.colon glue',
+      'tools.common.list.check 2',
+      'tools.common.list.remove 2',
+      'tools.common.list.uncheck 3tools.common.colon wax',
+      'tools.common.list.remove 3tools.common.colon wax',
+    ])
+  })
+
+  it('announces a checked and an unchecked row', async () => {
+    renderList([row('glue')])
+    await press(rows()[0], 'check')
+    expect(message('rowChecked').closest('[role="status"]')).toBeInTheDocument()
+    await press(rows()[0], 'uncheck')
+    expect(message('rowUnchecked')).toBeInTheDocument()
   })
 })

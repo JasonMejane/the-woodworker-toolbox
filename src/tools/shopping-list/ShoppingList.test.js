@@ -14,8 +14,8 @@ const stored = () => JSON.parse(localStorage.getItem('twwt-shoplist'))
 const total = () => screen.getByText(t('tools.shopList.cost'), { exact: false })
 const taxed = () => screen.queryByText(t('tools.shopList.costWithTaxes'), { exact: false })
 
-function mount({ currency = 'CAD', taxes = { isActivated: false, value: 0 } } = {}) {
-  return render(ShoppingList, { props: { t, settings: { currency, taxes } } })
+function mount({ currency = 'CAD', taxes = { isActivated: false, value: 0 }, translate = t } = {}) {
+  return render(ShoppingList, { props: { t: translate, settings: { currency, taxes } } })
 }
 
 async function addPurchase(name, price, qty) {
@@ -37,7 +37,7 @@ describe('ShoppingList', () => {
     await type(rows()[0], 'Qty', '0')
     expect(total()).toHaveTextContent('$600.00')
     await type(rows()[0], 'Qty', '3')
-    await press(t('tools.common.list.check'), within(rows()[0]))
+    await press(/^Check row/, within(rows()[0]))
     expect(total()).toHaveTextContent('$615.00')
     expect(stored()[0]).toEqual({ name: 'glue', price: 5, qty: 3, checked: true })
     unmount()
@@ -62,6 +62,14 @@ describe('ShoppingList', () => {
     expect(total()).toHaveTextContent('€0.00')
   })
 
+  it('puts a space before the colon in French only', () => {
+    const { unmount } = mount()
+    expect(total().textContent).toBe('Total cost: $0.00')
+    unmount()
+    mount({ translate: createTranslator('fr') })
+    expect(screen.getByText(/Prix total/).textContent).toBe('Prix total\u00a0: $0.00')
+  })
+
   it('clears and restores, saving both', async () => {
     mount()
     await addPurchase('glue', '5', '2')
@@ -76,7 +84,7 @@ describe('ShoppingList', () => {
   it('updates the total when a row is deleted and restored', async () => {
     mount()
     await addPurchase('glue', '5', '2')
-    await press(t('tools.common.list.remove'))
+    await press(/^Delete row/)
     expect(total()).toHaveTextContent('$0.00')
     await press(t('tools.common.list.restore'))
     expect(total()).toHaveTextContent('$10.00')

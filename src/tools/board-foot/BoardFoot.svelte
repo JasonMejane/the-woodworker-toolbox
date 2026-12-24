@@ -1,4 +1,5 @@
 <script>
+  import Announcer from '../../components/Announcer.svelte'
   import NumberField from '../../components/NumberField.svelte'
   import { currencySymbol, formatMoney } from '../../lib/money.js'
   import { parseNumber } from '../../lib/numbers.js'
@@ -34,10 +35,19 @@
   let species = $state.raw(loadData('species', []))
   let tally = $state.raw(loadData('boardFootTally', []))
   // A new object each time, so that the same message is announced again.
-  let status = $state.raw({ text: '' })
+  let notice = $state.raw(null)
+  let speciesField
 
   const boardFeet = $derived(computeBoardFeet({ thickness, width: parseNumber(width), length: parseNumber(length), lengthUnit }))
   const cost = $derived(computeCost(boardFeet, parseNumber(price)))
+
+  const boardFeetLabel = $derived(t('tools.boardFoot.boardFeet'))
+  const costLabel = $derived(t('tools.boardFoot.cost'))
+  const costText = $derived(formatMoney(cost, settings.currency))
+  const mainResult = $derived(cost ? [costLabel, costText] : [boardFeetLabel, boardFeet])
+
+  // Unit and thickness always have a value, so they do not count.
+  const isBlank = $derived(!speciesName.trim() && [price, length, width].every((value) => value === null))
 
   $effect(() => saveData('species', species))
   $effect(() => saveData('boardFootTally', tally))
@@ -52,32 +62,39 @@
 
   function storeSpecies() {
     species = saveSpecies(species, { name: speciesName, price: parseNumber(price) })
-    status = { text: t('tools.common.status.saved') }
+    notice = { key: 'saved' }
   }
 
   function addToTally() {
+    if (isBlank) {
+      notice = { key: 'blankRow' }
+      speciesField.focus()
+      return
+    }
     tally = [...tally, { bF: boardFeet, price: parseNumber(price), species: speciesName.trim() || null }]
-    status = { text: t('tools.common.status.added') }
+    notice = { key: 'added' }
   }
 </script>
 
+<!-- An output is live by default, and would be read at each key press: Announcer waits for a pause. -->
 {#snippet result(label, text)}
-  <p>{label}: <output class="value" aria-label={label}>{text}</output></p>
+  <p>{label}{t('tools.common.colon')} <output class="value" aria-label={label} aria-live="off">{text}</output></p>
 {/snippet}
 
 <div class="panes">
   <div class="results">
-    {@render result(t('tools.boardFoot.boardFeet'), boardFeet)}
-    {@render result(t('tools.boardFoot.cost'), formatMoney(cost, settings.currency))}
+    {@render result(boardFeetLabel, boardFeet)}
+    {@render result(costLabel, costText)}
     {#if settings.taxes.isActivated}
       {@render result(t('tools.boardFoot.costWithTaxes'), formatMoney(applyTaxes(cost, settings.taxes), settings.currency))}
     {/if}
   </div>
   <div>
-    <div class="fields" oninput={() => (status = { text: '' })}>
+    <div class="fields" oninput={() => (notice = null)}>
       <div class="field">
         <label for="{id}-species">{t('tools.boardFoot.species')}</label>
         <input
+          bind:this={speciesField}
           id="{id}-species"
           type="text"
           list="{id}-saved"
@@ -114,19 +131,19 @@
       <button type="button" class="button" disabled={!speciesName.trim()} onclick={storeSpecies}>{t('tools.boardFoot.saveSpecies')}</button>
     </div>
     <p class="notice" role="status">
-      {#key status}<span>{status.text}</span>{/key}
+      {#key notice}
+        {#if notice}
+          <span class={{ message: notice.key === 'blankRow' }}>{t(`tools.common.status.${notice.key}`)}</span>
+        {/if}
+      {/key}
     </p>
   </div>
 </div>
+<Announcer text={boardFeet ? mainResult.join(`${t('tools.common.colon')} `) : ''} />
 
 <Tally bind:tally {t} {settings} />
 
 <style>
-  /* Breaks only an amount too long for the screen, with very large text. */
-  .value {
-    overflow-wrap: anywhere;
-  }
-
   .actions {
     margin-bottom: 0;
   }

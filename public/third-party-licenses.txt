@@ -1,7 +1,7 @@
-Third-party licences for The WoodWorker Toolbox
+Third-party licenses for The WoodWorker Toolbox
 
 The app itself is licensed under GPL-3.0-only. The parts listed below are by
-other authors and keep their own licences.
+other authors and keep their own licenses.
 
 
 1. Material icons, by Google (Apache License 2.0)

@@ -55,7 +55,7 @@
 
   function selectTab(name) {
     if (tool && name === 'tools') return leaveTool()
-    if (name === view.name) return (main.scrollTop = 0)
+    if (name === view.name) main.scrollTop = 0
     showTab(name)
   }
 </script>
@@ -109,9 +109,16 @@
     display: grid;
     grid-template: 'header' auto 'alert' auto 'main' minmax(0, 1fr) 'nav' auto / minmax(0, 1fr);
     height: 100dvh;
+    /* The header and the content are centred on the same width. */
+    --content-width: 1100px;
+    --gutter: max(var(--space-l), (100% - var(--content-width)) / 2);
     /* Side notches. The header and the tabs clear the top and bottom ones. */
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
+  }
+
+  :global(#app:has(main > .narrow, main > :not([hidden]) > .narrow)) {
+    --content-width: 35rem;
   }
 
   header,
@@ -126,13 +133,14 @@
   header {
     grid-area: header;
     min-height: calc(64px + env(safe-area-inset-top));
-    padding: calc(var(--space-s) + env(safe-area-inset-top)) var(--space-l) var(--space-s);
+    padding: calc(var(--space-s) + env(safe-area-inset-top)) var(--gutter) var(--space-s);
   }
 
   h1 {
     min-width: 0;
     margin: 0;
-    font-size: var(--size-h1);
+    /* vw: a long word fits a narrow phone when the text is larger. */
+    font-size: min(var(--size-h1), 9vw);
     line-height: 1.25;
   }
 
@@ -143,7 +151,7 @@
   .alert {
     grid-area: alert;
     justify-content: space-between;
-    padding: var(--space-s) var(--space-l);
+    padding: var(--space-s) var(--gutter);
     border-left: 4px solid var(--danger-text);
   }
 
@@ -159,7 +167,7 @@
   main {
     grid-area: main;
     container-type: inline-size;
-    padding: var(--space-l);
+    padding: var(--space-l) var(--gutter);
     overflow-y: auto;
   }
 
@@ -218,7 +226,6 @@
     }
 
     main {
-      padding-right: max(var(--space-l), 100% - 1100px - var(--space-l));
       padding-bottom: calc(var(--space-l) + env(safe-area-inset-bottom));
     }
 

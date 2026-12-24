@@ -52,7 +52,7 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 **`.results`**: panel with an accent edge. Each `<p>` is a line with the label left and the `.value` right; a `<dl>` works too. **`.message`**: error text.
 
 ```html
-<div class="results" role="status">
+<div class="results">
   <p>Cost: <span class="value">$12.00</span></p>
 </div>
 ```
@@ -67,14 +67,16 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 
 ```html
 <div class="panes">
-  <div class="results" role="status">…</div>
+  <div class="results">…</div>
   <div><div class="fields">…</div></div>
 </div>
+<Announcer text="Cost: $12.00" />
 ```
 
-- `.results` must be a direct child of `.panes`, or it does not stick: put `role="status"` or `aria-live` on it, not on a wrapper.
+- `.results` must be a direct child of `.panes`, or it does not stick. Results that change while typing are announced with `Announcer`, not with `role="status"` on the panel; an `<output>` in it needs `aria-live="off"`.
 - Stacked, the panel is at most half the screen high and scrolls inside. Keep it to a few lines.
-- Two panels outside `.panes` have their own sticky rule: the tally total, and the shopping total, which also sticks on phones held sideways (`min-height: 20em`).
+- The tally total and the shopping total are outside `.panes` and repeat its sticky condition.
+- On short screens every `.results` panel is compact. Do not reserve height in it.
 
 **`.list`**: list with separators; each `<li>` is a centred flex row.
 
@@ -84,7 +86,7 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 </ul>
 ```
 
-**`.narrow`**: at most 35rem (560px) wide, for forms and text.
+**`.narrow`**: at most 35rem (560px) wide, for forms and text. As the direct child of `<main>`, it also centres the header on that width.
 
 **`.artwork`**: on every drawing from `public/tools/`. Recolours the white lines in the light theme; the files stay unchanged.
 
@@ -94,10 +96,12 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 
 ## Shared components
 
+- `Announcer`: hidden status message for screen readers, one second after the last change of its `text`. Give it the main result only, and an empty text when there is none. Goes after `.panes`.
 - `NumberField`: label, unit and number input.
-- `CheckableList`: the cut and shopping lists. Refuses blank rows, says when it is empty, returns to the first field after adding.
+- `CheckableList`: the cut and shopping lists. Refuses blank rows, says when it is empty, returns to the first field after adding. From 36em the form and the rows share their column widths: change both together.
+- `labelRowAction`: accessible name of a row's button, "Delete row 2: Oak", or "Delete row 2" without a name.
 - `ClearRestore`: one button that clears, then restores. Give it a `restoreLabel` when a row can be restored next to it.
-- `UndoDelete`: `remove(item)` deletes a row and shows a bar with "Restore row"; call `forget()` when the whole list is replaced. The caller moves the focus.
+- `UndoDelete`: `remove(item)` deletes a row and shows a bar with "Restore row"; call `forget()` when the whole list is replaced. The caller moves the focus. Its parent element must hold the whole list: near the end, it keeps that element's height so that the rows do not move.
 - `BreakableName`: a tool name that can wrap after its slash.
 
 ## Breakpoints
@@ -105,10 +109,14 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 | Condition                                             | Effect                                                   |
 | ----------------------------------------------------- | -------------------------------------------------------- |
 | default                                               | tabs at the bottom                                       |
-| `min-width: 1024px`                                   | tabs in a left rail, content at most 1100px wide         |
+| `min-width: 1024px`                                   | tabs in a left rail                                      |
 | `min-width: 481px`, `max-height: 480px`, landscape    | left rail, slimmer header; written after the width rules |
 | `@container (min-width: 32em)`, the width of `<main>` | `.panes` in two columns                                  |
-| `min-height: 26em`                                    | stacked `.panes` results stick                           |
+| `@container (min-width: 36em)`                        | checkable rows on one line; below, two lines and 44px    |
+| `min-height: 26em` and `min-width: 20em`              | stacked results and totals stick                         |
+| `max-height: 27.5em`                                  | compact `.results`                                       |
+
+The content is at most 1100px wide and centred, with the header on the same edges (`--content-width` and `--gutter` in `src/App.svelte`).
 
 Prefer `@container` for the inside of a screen: the rail takes width that a media query does not see. Its `em` also brings back one column when the text is larger.
 
@@ -120,6 +128,9 @@ Prefer `@container` for the inside of a screen: the rail takes width that a medi
 - Usable with text at 200% and at 320px wide: sizes in `rem` or `em`, `min-width: 0` in grids, no `overflow-wrap: anywhere` on words. `<body>` hyphenates in the language of `<html lang>`.
 - `interactive-widget=resizes-content` in `index.html` shrinks the page above the Android keyboard, so sticky results stay visible.
 - `<main>` scrolls, not the page. The tab of the open screen scrolls it back to the top. A view change focuses the `h1` and returns the tool list to its scroll position: a screen must not take the focus when it opens.
+- Deleting or checking a row by touch must not scroll: `focus({ preventScroll: true })`. From the keyboard (`event.detail` is 0), the focus scrolls into view, clear of the undo bar.
+- A label before a value ends with `tools.common.colon`: French puts a space before it.
+- The titles shrink with the screen (`9vw`), so that large text does not cut a word.
 - Put any transition inside `@media (prefers-reduced-motion: no-preference)`.
 - Status messages: `tools.common.status.*` in a `role="status"` element that is already in the page before its text changes. Two undo buttons on one screen never share a name: "Restore row", "Restore list", "Restore tally".
 

@@ -21,10 +21,11 @@
 </script>
 
 <div class="results total">
-  <p>{t('tools.shopList.cost')}: <span class="value">{formatMoney(total, settings.currency)}</span></p>
+  <p>{t('tools.shopList.cost')}{t('tools.common.colon')} <span class="value">{formatMoney(total, settings.currency)}</span></p>
   {#if settings.taxes.isActivated}
     <p>
-      {t('tools.shopList.costWithTaxes')}: <span class="value">{formatMoney(applyTaxes(total, settings.taxes), settings.currency)}</span>
+      {t('tools.shopList.costWithTaxes')}{t('tools.common.colon')}
+      <span class="value">{formatMoney(applyTaxes(total, settings.taxes), settings.currency)}</span>
     </p>
   {/if}
 </div>
@@ -36,14 +37,15 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-xl);
+    margin-bottom: var(--space-s);
   }
 
   .total p {
     flex: 1 1 auto;
   }
 
-  /* Below this height, or with a very large text, the panel would hide the rows. */
-  @media (min-height: 20em) {
+  /* em: on a short screen or with a larger text size, the panel would hide the rows. */
+  @media (min-height: 26em) and (min-width: 20em) {
     .total {
       position: sticky;
       /* Cancels the smallest top padding of <main>; the shadow masks the rest of it. */

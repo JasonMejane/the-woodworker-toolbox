@@ -1,6 +1,7 @@
 <script>
   import { flushSync } from 'svelte'
   import ClearRestore from './ClearRestore.svelte'
+  import { labelRowAction } from './labelRowAction.js'
   import UndoDelete from './UndoDelete.svelte'
 
   let { items = $bindable(), columns, doneLabel, t } = $props()
@@ -9,7 +10,7 @@
   const joinLines = (text) => text.replace(/[\r\n]+/g, ' ')
 
   let draft = $state(createDraft())
-  let addNotice = $state.raw(null)
+  let notice = $state.raw(null)
   let root
   let undo
 
@@ -24,43 +25,57 @@
     event.preventDefault()
     event.currentTarget.querySelector('input').focus()
     if (isBlank(draft)) {
-      addNotice = { key: 'blankRow' }
+      notice = { key: 'blankRow' }
       return
     }
     items = [...items, { ...draft, checked: false }]
     draft = createDraft()
-    addNotice = { key: 'added' }
+    notice = { key: 'added' }
   }
 
+  const joinTexts = (item) =>
+    textColumns
+      .map(({ key }) => String(item[key] ?? '').trim())
+      .filter(Boolean)
+      .join(' × ')
+
+  const findIndex = (item) => [...pending, ...done].indexOf(item)
+  const labelAction = (action, item) => labelRowAction(t, action, findIndex(item) + 1, joinTexts(item))
+
   // Runs the change, which takes the button's row away, then focuses the same button of a neighbour.
-  function changeAndRefocus(button, selector, change) {
-    const row = button.closest('li')
+  function changeAndRefocus({ currentTarget, detail }, selector, change) {
+    const row = currentTarget.closest('li')
     const neighbour = row.nextElementSibling ?? row.previousElementSibling ?? root
-    flushSync(change)
+    change()
     const target = neighbour.querySelector(selector) ?? root.querySelector('.restore')
-    target.focus()
+    // A click count of 0 is the keyboard. For a finger, a scroll would put another row under the next tap.
+    target.focus({ preventScroll: detail > 0 })
   }
 
   function removeItem(event, item) {
-    changeAndRefocus(event.currentTarget, '.remove', () => {
+    changeAndRefocus(event, '.remove', () => {
+      notice = null
       undo.remove(item)
-      addNotice = null
     })
   }
 
   function toggleItem(event, item) {
-    changeAndRefocus(event.currentTarget, '.check', () => (item.checked = !item.checked))
+    changeAndRefocus(event, '.check', () =>
+      flushSync(() => {
+        item.checked = !item.checked
+        notice = { key: item.checked ? 'rowChecked' : 'rowUnchecked' }
+      }),
+    )
   }
 
   function focusItem(item) {
-    const position = [...pending, ...done].indexOf(item)
-    root.querySelectorAll('.check')[position].focus()
+    root.querySelectorAll('.check')[findIndex(item)].focus()
   }
 
   function replaceItems(next) {
     items = next
     undo.forget()
-    addNotice = null
+    notice = null
   }
 </script>
 
@@ -95,7 +110,7 @@
           <button
             type="button"
             class="button check"
-            aria-label={t(item.checked ? 'tools.common.list.uncheck' : 'tools.common.list.check')}
+            aria-label={labelAction(item.checked ? 'uncheck' : 'check', item)}
             onclick={(event) => toggleItem(event, item)}
           >
             {item.checked ? '↶' : '✓'}
@@ -103,7 +118,7 @@
           <button
             type="button"
             class="button danger remove"
-            aria-label={t('tools.common.list.remove')}
+            aria-label={labelAction('remove', item)}
             onclick={(event) => removeItem(event, item)}
           >
             ✕
@@ -115,7 +130,7 @@
 {/snippet}
 
 <div class="checkable" bind:this={root}>
-  <form onsubmit={addItem}>
+  <form onsubmit={addItem} oninput={() => (notice = null)}>
     <div class="texts">
       {#each textColumns as { key, label } (key)}
         <label class="field">{label}<input type="text" bind:value={draft[key]} /></label>
@@ -131,9 +146,9 @@
 
   <!-- key: a new element, so that a screen reader also reads a message that repeats. -->
   <p class="notice" role="status">
-    {#key addNotice}
-      {#if addNotice}
-        <span class={{ message: addNotice.key === 'blankRow' }}>{t(`tools.common.status.${addNotice.key}`)}</span>
+    {#key notice}
+      {#if notice}
+        <span class={{ message: notice.key === 'blankRow' }}>{t(`tools.common.status.${notice.key}`)}</span>
       {/if}
     {/key}
   </p>
@@ -185,18 +200,29 @@
     min-width: 0;
   }
 
+  /* Room for a price like 1249.99 beside a quantity like 100. */
   .numbers {
-    flex: 1 1 8.5em;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    flex: 1 1 9.5em;
   }
 
-  /* A price needs more room than a quantity. */
-  .numbers > * {
-    flex: 3 1 0;
-    min-width: 0;
+  .numbers > :only-child {
+    grid-column: 1 / -1;
   }
 
-  .numbers > :last-child {
-    flex-grow: 2;
+  .numbers input {
+    padding: 0 var(--space-s);
+    appearance: textfield;
+  }
+
+  /* The arrows would take the room of two digits. */
+  .numbers input::-webkit-inner-spin-button {
+    appearance: none;
+  }
+
+  form > .button {
+    padding: 0 var(--space-s);
   }
 
   /* Far enough apart that a thumb aiming at one cannot hit the other. */
@@ -248,8 +274,20 @@
     color: var(--text-muted);
   }
 
+  @container (width < 36em) {
+    form,
+    li {
+      --control: 44px;
+    }
+
+    li {
+      gap: var(--space-xs) var(--space-s);
+      padding: var(--space-xs) 0;
+    }
+  }
+
   /* The width of <main>, in em: larger text keeps the rows on two lines. */
-  @container (min-width: 28em) {
+  @container (min-width: 36em) {
     form,
     li {
       flex-wrap: nowrap;
@@ -263,8 +301,11 @@
       flex: 0 0 9.5em;
     }
 
-    li input {
-      padding: 0 var(--space-s);
+    /* The same width in the form and in the rows: their columns line up. */
+    form > .button,
+    .buttons {
+      flex: 0 0 10.5em;
+      justify-content: flex-end;
     }
   }
 </style>

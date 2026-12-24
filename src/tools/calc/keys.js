@@ -1,3 +1,9 @@
+const SYMBOLS = { '*': '×', '/': '÷' }
+
+export function formatTokens(tokens) {
+  return tokens.map((token) => SYMBOLS[token] ?? token).join('')
+}
+
 const createKey = (kind) => (key, label, extra) => ({ key, label: label ?? key, kind, ...extra })
 const scientific = createKey('function')
 const operator = createKey('operator')
@@ -28,8 +34,8 @@ export const MAIN_KEYS = [
   digit('4'),
   digit('5'),
   digit('6'),
-  operator('*'),
-  operator('/'),
+  operator('*', SYMBOLS['*']),
+  operator('/', SYMBOLS['/']),
   digit('1'),
   digit('2'),
   digit('3'),

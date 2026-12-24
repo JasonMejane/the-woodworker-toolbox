@@ -44,7 +44,7 @@ describe('a save made in another window', () => {
   it.each(lists)('is kept when the %s restores a deleted row', async (_name, Tool, key, row) => {
     localStorage.setItem(`twwt-${key}`, JSON.stringify([row, { ...row, qty: 2 }]))
     render(Tool, { props: { t, settings } })
-    await fireEvent.click(screen.getAllByRole('button', { name: t('tools.common.list.remove') })[0])
+    await fireEvent.click(screen.getAllByRole('button', { name: /^Delete row/ })[0])
     saveInOtherWindow(key, [
       { ...row, qty: 5 },
       { ...row, qty: 6 },
@@ -63,6 +63,7 @@ describe('a save made in another window', () => {
     render(BoardFoot, { props: { t, settings } })
     saveInOtherWindow('boardFootTally', [{ bF: 1, price: 2, species: 'Ash' }])
     saveInOtherWindow('species', [{ name: 'Ash', price: 2 }])
+    await fireEvent.input(screen.getByLabelText('Length'), { target: { value: '8' } })
     await click('Add to tally')
     await fireEvent.input(screen.getByLabelText('Species'), { target: { value: 'Oak' } })
     await click("Save/Update species' price")

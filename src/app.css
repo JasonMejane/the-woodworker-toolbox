@@ -90,6 +90,11 @@ p {
   margin: 0 0 var(--space-m);
 }
 
+/* Keeps a field reached with Tab, and its outline, off the edges. */
+main {
+  scroll-padding-block: var(--space-l);
+}
+
 a {
   color: var(--accent);
 }
@@ -230,6 +235,8 @@ a.button {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
+  /* Breaks only a number too long for the screen, with very large text. */
+  overflow-wrap: anywhere;
   color: var(--accent);
 }
 
@@ -261,6 +268,19 @@ a.button {
   border-bottom: 1px solid var(--line);
 }
 
+/* Short screens, such as a phone with its keyboard open: leaves room for the field being filled. */
+@media (max-height: 27.5em) {
+  .results {
+    margin-bottom: var(--space-s);
+    padding: var(--space-xs) var(--space-m);
+  }
+
+  .results .value {
+    font-size: var(--size-h2);
+    line-height: 1.2;
+  }
+}
+
 /* Layout */
 
 .narrow {
@@ -277,7 +297,7 @@ a.button {
 }
 
 /* em: with a larger text size, the panel would cover the fields. */
-@media (min-height: 26em) {
+@media (min-height: 26em) and (min-width: 20em) {
   .panes > .results {
     position: sticky;
     /* Cancels the padding of <main>, so that no field shows above the panel. */

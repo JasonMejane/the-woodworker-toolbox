@@ -1,4 +1,5 @@
 <script>
+  import BreakableName from '../../components/BreakableName.svelte'
   import { tapDrillChart } from './tapDrillChart.js'
 
   let { t, settings } = $props()
@@ -18,7 +19,7 @@
   <table>
     <thead>
       <tr>
-        <th scope="col">{t('tools.tapDrillChart.tapSize')}</th>
+        <th scope="col"><BreakableName name={t('tools.tapDrillChart.tapSize')} /></th>
         <th scope="col">{t('tools.tapDrillChart.drillSize')}</th>
       </tr>
     </thead>

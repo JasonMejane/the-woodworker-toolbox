@@ -1,12 +1,14 @@
-import { render, screen, fireEvent } from '@testing-library/svelte'
-import { describe, it, expect } from 'vitest'
+import { act, render, screen, fireEvent } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import Converter from './Converter.svelte'
 import { createTranslator } from '../../lib/i18n.js'
 
 const t = createTranslator('en')
 const feetField = () => screen.getByRole('textbox', { name: 'Ft In (decimal or fraction)' })
 const millimeterField = () => screen.getByRole('spinbutton', { name: 'Millimeters (mm)' })
-const results = () => screen.getByRole('status')
+const results = () => document.querySelector('.results')
+const announced = () => screen.getByRole('status').textContent
+const wait = () => act(() => vi.advanceTimersByTime(1000))
 const type = (field, value) => fireEvent.input(field, { target: { value } })
 const click = (name) => fireEvent.click(screen.getByRole('button', { name }))
 
@@ -15,6 +17,9 @@ function expectResults(inches, feetInches, millimeters) {
   expect(results()).toHaveTextContent(`Ft In (fraction): ${feetInches}`)
   expect(results()).toHaveTextContent(`Millimeters: ${millimeters} mm`)
 }
+
+beforeEach(() => vi.useFakeTimers())
+afterEach(() => vi.useRealTimers())
 
 describe('Converter', () => {
   it('shows zeros at first', () => {
@@ -47,6 +52,22 @@ describe('Converter', () => {
     await type(millimeterField(), '254')
     expect(screen.getByText('254 mm')).not.toHaveClass('main')
     expect(screen.getByText(`0' 10"`)).toHaveClass('main')
+  })
+
+  it('announces after a pause the unit that was not typed', async () => {
+    render(Converter, { props: { t, settings: {} } })
+    await wait()
+    expect(announced()).toBe('')
+    await type(feetField(), '2')
+    expect(announced()).toBe('')
+    await wait()
+    expect(announced()).toBe('Millimeters: 50.8 mm')
+    await type(millimeterField(), '254')
+    await wait()
+    expect(announced()).toBe(`Ft In (fraction): 0' 10"`)
+    await click('Clear')
+    await wait()
+    expect(announced()).toBe('')
   })
 
   it('clears both fields, with nothing to restore', async () => {

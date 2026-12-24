@@ -134,6 +134,15 @@ test('the Tools tab inside a tool returns to the list', async () => {
   await waitFor(() => expect(heading()).toBe(t('app.title')))
 })
 
+test('the Tools tab removes an unknown address', async () => {
+  render(App)
+  await goTo('#nothing-here')
+
+  await openTab('tools')
+
+  expect(location.hash).toBe('')
+})
+
 test('an unknown address shows the list', async () => {
   render(App)
 
@@ -159,11 +168,11 @@ test('a tool name can wrap after its slash and keeps its accessible name', async
   localStorage.setItem('twwt-settings', JSON.stringify({ lang: 'fr' }))
   render(App)
 
-  const tile = button('Charte perçage/taraudage')
+  const tile = button('Tableau perçage/taraudage')
   expect(tile.querySelector('wbr')).toBeInTheDocument()
 
   await fireEvent.click(tile)
-  expect(screen.getByRole('heading', { level: 1, name: 'Charte perçage/taraudage' }).querySelector('wbr')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 'Tableau perçage/taraudage' }).querySelector('wbr')).toBeInTheDocument()
 })
 
 test.each(['en', 'fr'])('the unit note shows and describes the unit field (%s)', async (lang) => {

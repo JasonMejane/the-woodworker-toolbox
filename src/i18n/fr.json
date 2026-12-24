@@ -23,7 +23,7 @@
     "lang": "Langue de l'application",
     "taxes": {
       "apply": "Ajouter les taxes",
-      "value": "Montant des taxes (en %)"
+      "value": "Taux des taxes (en %)"
     },
     "unit": {
       "imperial": "Impérial (US)",
@@ -81,6 +81,7 @@
       "remove": "Supprimer le calcul"
     },
     "common": {
+      "colon": " :",
       "buttons": {
         "clear": "Effacer",
         "restore": "Restaurer"
@@ -99,6 +100,8 @@
         "saved": "Enregistré",
         "rowDeleted": "Ligne supprimée",
         "rowRestored": "Ligne restaurée",
+        "rowChecked": "Ligne cochée",
+        "rowUnchecked": "Ligne décochée",
         "blankRow": "Remplissez au moins un champ."
       }
     },
@@ -124,7 +127,7 @@
       "denied": "L'accès au capteur de mouvement a été refusé."
     },
     "notePad": {
-      "placeholder": "Taper vos notes ici..."
+      "placeholder": "Tapez vos notes ici..."
     },
     "shopList": {
       "checked": "Coché",
@@ -173,10 +176,10 @@
     "converter": "Convertisseur",
     "cut-list": "Liste de découpe",
     "leveler": "Niveau",
-    "note-pad": "Bloc-note",
-    "shopping-list": "Liste d'achat",
+    "note-pad": "Bloc-notes",
+    "shopping-list": "Liste d'achats",
     "spacing": "Calcul d'espacement",
-    "tap-drill-chart": "Charte perçage/taraudage",
+    "tap-drill-chart": "Tableau perçage/taraudage",
     "triangle": "Calcul de triangle"
   }
 }

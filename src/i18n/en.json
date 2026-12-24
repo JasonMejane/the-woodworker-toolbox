@@ -12,7 +12,7 @@
     "version": "Version",
     "install": "Install the app",
     "iosHint": "On iPhone or iPad: tap Share, then \"Add to Home Screen\".",
-    "licenses": "Third-party licences",
+    "licenses": "Third-party licenses",
     "privacy": "Privacy notice",
     "source": "Source code (GPL-3.0)"
   },
@@ -81,6 +81,7 @@
       "remove": "Delete calculation"
     },
     "common": {
+      "colon": ":",
       "buttons": {
         "clear": "Clear",
         "restore": "Restore"
@@ -99,6 +100,8 @@
         "saved": "Saved",
         "rowDeleted": "Row deleted",
         "rowRestored": "Row restored",
+        "rowChecked": "Row checked",
+        "rowUnchecked": "Row unchecked",
         "blankRow": "Fill in at least one field."
       }
     },
@@ -116,7 +119,7 @@
       "width": "Width"
     },
     "leveler": {
-      "notSupported": "Functionality not supported by your device!",
+      "notSupported": "Your device does not support this.",
       "angle": "Angle",
       "level": "Level",
       "notLevel": "Not level",
@@ -135,8 +138,8 @@
       "qty": "Qty"
     },
     "spacing": {
-      "centers": "Centers' location",
-      "elementWidth": "Elements' width",
+      "centers": "Center positions",
+      "elementWidth": "Element width",
       "gap": "Gap size",
       "length": "Length",
       "maxGap": "Max. gap size",

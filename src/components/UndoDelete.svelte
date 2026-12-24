@@ -5,6 +5,7 @@
 
   let removed = $state.raw(null)
   let restoredItems = $state.raw(null)
+  let bar
 
   const status = $derived(findStatus())
 
@@ -13,12 +14,29 @@
     return items === restoredItems ? 'rowRestored' : null
   }
 
+  // Near its end, a shorter list would scroll by itself and put another row under the next tap.
+  function changeWithoutScroll(change) {
+    const main = bar.closest('main')
+    const position = main?.scrollTop
+    releaseHeight()
+    flushSync(change)
+    const lost = position - main?.scrollTop
+    if (!(lost > 0)) return
+    bar.parentElement.style.minHeight = `${bar.parentElement.offsetHeight + lost}px`
+    main.scrollTop = position
+  }
+
+  const releaseHeight = () => (bar.parentElement.style.minHeight = '')
+
   export function remove(item) {
-    removed = { item, index: items.indexOf(item) }
-    items = items.filter((other) => other !== item)
+    changeWithoutScroll(() => {
+      removed = { item, index: items.indexOf(item) }
+      items = items.filter((other) => other !== item)
+    })
   }
 
   export function forget() {
+    releaseHeight()
     removed = null
     restoredItems = null
   }
@@ -26,6 +44,7 @@
   // Inserts into the current rows: another window may have changed them since the delete.
   function restore() {
     const { item, index } = removed
+    releaseHeight()
     flushSync(() => {
       items = [...items.slice(0, index), item, ...items.slice(index)]
       restoredItems = items
@@ -35,7 +54,7 @@
   }
 </script>
 
-<div class={{ undo: removed }}>
+<div class={{ undo: removed }} bind:this={bar}>
   <!-- key: a new element, so that a screen reader also reads a message that repeats. -->
   <p role="status">
     {#key removed}

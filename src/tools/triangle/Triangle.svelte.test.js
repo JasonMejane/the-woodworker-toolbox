@@ -1,5 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/svelte'
-import { describe, it, expect } from 'vitest'
+import { act, render, screen, fireEvent } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { createTranslator } from '../../lib/i18n.js'
 import Triangle from './Triangle.svelte'
 
@@ -12,6 +12,12 @@ function renderTriangle(unitSystem = 'imperial') {
 const field = (name) => screen.getByRole('spinbutton', { name })
 const type = (name, value) => fireEvent.input(field(name), { target: { value } })
 const results = () => screen.queryAllByRole('definition').map((node) => node.textContent)
+
+const announced = () => screen.getByRole('status').textContent
+const wait = () => act(() => vi.advanceTimersByTime(1000))
+
+beforeEach(() => vi.useFakeTimers())
+afterEach(() => vi.useRealTimers())
 
 describe('Triangle', () => {
   it('shows the picture and no result at first', () => {
@@ -56,6 +62,19 @@ describe('Triangle', () => {
     await type('A (in)', '5')
     await type('C (in)', '3')
     expect(screen.getByText(t('tools.triangle.impossible'))).toBeInTheDocument()
+  })
+
+  it('announces after a pause only the values that were not typed', async () => {
+    renderTriangle()
+    await type('A (in)', '-3')
+    await type('B (in)', '4')
+    expect(announced()).toBe('')
+    await wait()
+    expect(announced()).toBe('C 5 in, x 53.13°, y 36.87°')
+    await type('C (in)', '3')
+    await type('A (in)', '')
+    await wait()
+    expect(announced()).toBe(t('tools.triangle.impossible'))
   })
 
   it('clears every field', async () => {

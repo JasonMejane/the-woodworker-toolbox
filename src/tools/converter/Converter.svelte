@@ -1,4 +1,5 @@
 <script>
+  import Announcer from '../../components/Announcer.svelte'
   import NumberField from '../../components/NumberField.svelte'
   import { parseNumber } from '../../lib/numbers.js'
   import { convertInches, convertMillimeters } from './convert.js'
@@ -14,6 +15,16 @@
     entry.typedMillimeters ? convertMillimeters(parseNumber(entry.millimeters)) : convertInches(parseFeetInches(entry.text)),
   )
 
+  const millimetersText = $derived(`${result.millimeters} ${t('tools.units.metric.base')}`)
+  const isEmpty = $derived(entry.typedMillimeters ? entry.millimeters === null : entry.text === '')
+  const mainResult = $derived(
+    entry.typedMillimeters ? `${label('ftIn')} ${result.feetInches}` : `${label('millimeters')} ${millimetersText}`,
+  )
+
+  function label(key) {
+    return t(`tools.converter.${key}`) + t('tools.common.colon')
+  }
+
   function typeText(event) {
     entry = { ...entry, text: event.currentTarget.value, typedMillimeters: false }
   }
@@ -24,15 +35,15 @@
 </script>
 
 <div class="panes">
-  <div class="results" role="status">
+  <div class="results">
     <p>
-      {t('tools.converter.millimeters')}:
-      <span class={['value', { main: !entry.typedMillimeters }]}>{result.millimeters} {t('tools.units.metric.base')}</span>
+      {label('millimeters')}
+      <span class={['value', { main: !entry.typedMillimeters }]}>{millimetersText}</span>
     </p>
     <p>
-      {t('tools.converter.ftIn')}: <span class={['value', { main: entry.typedMillimeters }]}>{result.feetInches}</span>
+      {label('ftIn')} <span class={['value', { main: entry.typedMillimeters }]}>{result.feetInches}</span>
     </p>
-    <p>{t('tools.converter.inchesDec')}: <span class="value">{result.inches} {t('tools.units.imperial.base')}</span></p>
+    <p>{label('inchesDec')} <span class="value">{result.inches} {t('tools.units.imperial.base')}</span></p>
   </div>
 
   <div>
@@ -54,6 +65,7 @@
     </div>
   </div>
 </div>
+<Announcer text={isEmpty ? '' : mainResult} />
 
 <style>
   .value:not(.main) {
