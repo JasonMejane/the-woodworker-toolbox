@@ -56,7 +56,7 @@ The Android app can no longer be updated. Its ten tools need only arithmetic, fo
 | Spacing    | length 10, width 3, 4 elements                             | gap -0.4                  | "does not fit"         |
 | Spacing    | length 96, width 1.5, 2.5 elements                         | gap 26.36                 | "whole number" message |
 | Spacing    | length 3, width 1, max gap 4                               | 0 elements, centre at 3.5 | 0 elements, no centre  |
-| Spacing    | length 96, width 1.5: 5 elements, type max gap 4, erase it | stays at 17               | 5                      |
+| Spacing    | length 96, width 1.5: 5 elements, type max gap 4, erase it | stays at 17               | 0 elements             |
 | Triangle   | A 100, x 1°: B                                             | 2                         | 1.75                   |
 | Triangle   | A 10, x 30°: B                                             | 5.78                      | 5.77                   |
 | Triangle   | A 0.1, C 0.11: x                                           | 26.57°                    | 24.62°                 |
@@ -88,21 +88,24 @@ The Android app can no longer be updated. Its ten tools need only arithmetic, fo
 
 ### Other differences
 
-| Tool       | Example                                                 | Android   | New     |
-| ---------- | ------------------------------------------------------- | --------- | ------- |
-| Converter  | `5, 6` (unreadable input is now 0)                      | 11 in     | 0       |
-| Converter  | `1e3`                                                   | 1000 in   | 0       |
-| Converter  | `1/2/3`                                                 | 0.5 in    | 0       |
-| Converter  | `5;`                                                    | 5 in      | 0       |
-| Converter  | `5ft` or `5pi` (units typed as letters)                 | 5 in      | 60 in   |
-| Converter  | `5ft 7in`                                               | 12 in     | 67 in   |
-| Converter  | `5 ft. 7 in.` or `5 feet 7 inches`                      | 0         | 67 in   |
-| Converter  | `7–1/2` (long dash)                                     | 3.5 in    | 7.5 in  |
-| Converter  | `  5` (leading spaces)                                  | 0         | 5 in    |
-| Calculator | `2**3` (`*` pressed twice)                              | 8         | error   |
-| Calculator | `5//3`                                                  | 5         | error   |
-| Calculator | `0/0`                                                   | NaN       | error   |
-| Triangle   | one side and both angles, adding up to 90°              | no result | solved  |
-| Spacing    | more than 1,000 elements                                | computed  | refused |
-| Board foot | 1 in × 1 in × 3 ft at 2.30: cost on the saved tally row | $0.58     | $0.57   |
-| Board foot | that board saved twice: tally total, now the rows' sum  | $1.15     | $1.14   |
+| Tool              | Example                                                 | Android          | New           |
+| ----------------- | ------------------------------------------------------- | ---------------- | ------------- |
+| Converter         | `5, 6` (unreadable input is now 0)                      | 11 in            | 0             |
+| Converter         | `1e3`                                                   | 1000 in          | 0             |
+| Converter         | `1/2/3`                                                 | 0.5 in           | 0             |
+| Converter         | `5;`                                                    | 5 in             | 0             |
+| Converter         | `5ft` or `5pi` (units typed as letters)                 | 5 in             | 60 in         |
+| Converter         | `5ft 7in`                                               | 12 in            | 67 in         |
+| Converter         | `5 ft. 7 in.` or `5 feet 7 inches`                      | 0                | 67 in         |
+| Converter         | `7–1/2` (long dash)                                     | 3.5 in           | 7.5 in        |
+| Converter         | `  5` (leading spaces)                                  | 0                | 5 in          |
+| Calculator        | `2**3` (`*` pressed twice)                              | 8                | error         |
+| Calculator        | `5//3`                                                  | 5                | error         |
+| Calculator        | `0/0`                                                   | NaN              | error         |
+| Triangle          | one side and both angles, adding up to 90°              | no result        | solved        |
+| Spacing           | more than 1,000 elements                                | computed         | refused       |
+| Board foot        | 1 in × 1 in × 3 ft at 2.30: cost on the saved tally row | $0.58            | $0.57         |
+| Board foot        | that board saved twice: tally total, now the rows' sum  | $1.15            | $1.14         |
+| Board foot        | "Add to tally" with nothing typed                       | adds a $0.00 row | refused       |
+| Lists             | "Add row" with nothing typed                            | adds a blank row | refused       |
+| Lists, Board foot | delete a row                                            | permanent        | can be undone |
