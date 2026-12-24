@@ -1,6 +1,6 @@
 // Rune compiled by the Svelte plugin; the lint config only knows it in *.svelte.js.
 /* global $state */
-import { render } from '@testing-library/svelte'
+import { fireEvent, render, screen } from '@testing-library/svelte'
 import { afterEach, expect, it } from 'vitest'
 import UndoDelete from './UndoDelete.svelte'
 
@@ -33,7 +33,17 @@ function renderInMain(initial, scrolledTo) {
   return { main, list, component, items: initial }
 }
 
-afterEach(() => (document.body.innerHTML = ''))
+const { innerWidth, innerHeight } = window
+
+function resizeWindow(width, height) {
+  Object.assign(window, { innerWidth: width, innerHeight: height })
+  return fireEvent(window, new Event('resize'))
+}
+
+afterEach(() => {
+  document.body.innerHTML = ''
+  Object.assign(window, { innerWidth, innerHeight })
+})
 
 it('holds the height of a list whose end is on screen, so that a delete does not scroll it', () => {
   const { main, list, component, items } = renderInMain(['a', 'b', 'c'], 300)
@@ -51,5 +61,27 @@ it('leaves the height alone when there is still something to scroll', () => {
   const { main, list, component, items } = renderInMain(['a', 'b', 'c'], 100)
   component.remove(items[0])
   expect(main.scrollTop).toBe(100)
+  expect(list.style.minHeight).toBe('')
+})
+
+it('releases the held height when the phone is rotated, not when its keyboard closes', async () => {
+  await resizeWindow(360, 400)
+  const { list, component, items } = renderInMain(['a', 'b', 'c'], 300)
+  component.remove(items[0])
+  await resizeWindow(360, 740)
+  expect(list.style.minHeight).toBe('100px')
+  await resizeWindow(740, 360)
+  expect(list.style.minHeight).toBe('')
+  component.remove(items[1])
+  expect(list.style.minHeight).not.toBe('')
+  await resizeWindow(360, 740)
+  expect(list.style.minHeight).toBe('')
+})
+
+it('releases the held height when the row is restored', async () => {
+  const { list, component, items } = renderInMain(['a', 'b', 'c'], 300)
+  component.remove(items[0])
+  expect(list.style.minHeight).toBe('100px')
+  await fireEvent.click(screen.getByRole('button', { name: 'tools.common.list.restore' }))
   expect(list.style.minHeight).toBe('')
 })

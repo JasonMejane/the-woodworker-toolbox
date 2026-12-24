@@ -101,7 +101,7 @@ Dark "Walnut" is the default; light "Shop drawing" applies under `prefers-color-
 - `CheckableList`: the cut and shopping lists. Refuses blank rows, says when it is empty, returns to the first field after adding. From 36em the form and the rows share their column widths: change both together.
 - `labelRowAction`: accessible name of a row's button, "Delete row 2: Oak", or "Delete row 2" without a name.
 - `ClearRestore`: one button that clears, then restores. Give it a `restoreLabel` when a row can be restored next to it.
-- `UndoDelete`: `remove(item)` deletes a row and shows a bar with "Restore row"; call `forget()` when the whole list is replaced. The caller moves the focus. Its parent element must hold the whole list: near the end, it keeps that element's height so that the rows do not move.
+- `UndoDelete`: `remove(item)` deletes a row and shows a bar with "Restore row"; call `forget()` when the whole list is replaced. The caller moves the focus. Its parent element must hold the whole list: near the end, it keeps that element's height so that the rows do not move, until the window changes width (rotation; a phone keyboard changes only the height).
 - `BreakableName`: a tool name that can wrap after its slash.
 
 ## Breakpoints

@@ -6,6 +6,7 @@
   let removed = $state.raw(null)
   let restoredItems = $state.raw(null)
   let bar
+  let width = window.innerWidth
 
   const status = $derived(findStatus())
 
@@ -27,6 +28,13 @@
   }
 
   const releaseHeight = () => (bar.parentElement.style.minHeight = '')
+
+  // The keyboard of a phone also resizes the window, but only its height.
+  function releaseOnRotation() {
+    if (window.innerWidth === width) return
+    width = window.innerWidth
+    releaseHeight()
+  }
 
   export function remove(item) {
     changeWithoutScroll(() => {
@@ -53,6 +61,8 @@
     onRestored(item)
   }
 </script>
+
+<svelte:window onresize={releaseOnRotation} />
 
 <div class={{ undo: removed }} bind:this={bar}>
   <!-- key: a new element, so that a screen reader also reads a message that repeats. -->

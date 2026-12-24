@@ -233,6 +233,14 @@ describe('CheckableList', () => {
     ])
   })
 
+  it('numbers the buttons in the order on screen when checked and unchecked rows are mixed', () => {
+    renderList([row('a', true), row('b'), row('c', true), row('d')])
+    const labels = rows().map((item) => button(item, 'remove').getAttribute('aria-label'))
+    expect(labels).toEqual(
+      ['1 b', '2 d', '3 a', '4 c'].map((text) => `tools.common.list.remove ${text.replace(' ', 'tools.common.colon ')}`),
+    )
+  })
+
   it('announces a checked and an unchecked row', async () => {
     renderList([row('glue')])
     await press(rows()[0], 'check')
