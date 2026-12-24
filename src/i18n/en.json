@@ -1,0 +1,170 @@
+{
+  "app": {
+    "title": "The WoodWorker Toolbox",
+    "back": "Back",
+    "close": "Close",
+    "saveFailed": "Not saved: your browser refused to store the data."
+  },
+  "about": {
+    "bmc": "Buy me a coffee",
+    "contact": "Contact me",
+    "donate": "Do you like the app? Want to support my work?",
+    "version": "Version",
+    "install": "Install the app",
+    "iosHint": "On iPhone or iPad: tap Share, then \"Add to Home Screen\".",
+    "licenses": "Third-party licences",
+    "privacy": "Privacy notice",
+    "source": "Source code (GPL-3.0)"
+  },
+  "settings": {
+    "currency": "Currency (for price calculations)",
+    "lang": "App language",
+    "taxes": {
+      "apply": "Apply taxes",
+      "value": "Taxes (in %): "
+    },
+    "unit": {
+      "imperial": "Imperial (US)",
+      "metric": "Metric (SI)",
+      "title": "Unit system"
+    },
+    "unitNote": "Changes labels only, saved values are not converted."
+  },
+  "tabs": {
+    "about": {
+      "button": "About"
+    },
+    "settings": {
+      "button": "Settings"
+    },
+    "tools": {
+      "button": "Tools"
+    }
+  },
+  "tools": {
+    "boardFoot": {
+      "bft": "b.ft.",
+      "boardFeet": "Board feet",
+      "boardFoot": "board foot",
+      "cost": "Cost",
+      "costWithTaxes": "With taxes",
+      "feet": "ft",
+      "inch": "in",
+      "length": "Length",
+      "lengthUnit": "Unit (length)",
+      "price": "Cost",
+      "saveSpecies": "Save/Update species' price",
+      "species": "Species",
+      "speciesPlaceholder": "Oak, maple, ...",
+      "tally": {
+        "add": "Add to tally",
+        "clear": "Clear tally",
+        "restore": "Restore tally",
+        "title": "Tally",
+        "unspecified": "Unspecified"
+      },
+      "thickness": "Thickness",
+      "width": "Width"
+    },
+    "calc": {
+      "clearMemory": "Clear all",
+      "error": "Error: incorrect calculation",
+      "memory": "Last calculations",
+      "degrees": "DEG",
+      "degreesHint": "Angles in degrees",
+      "clear": "Clear",
+      "backspace": "Delete last",
+      "power": "Power",
+      "load": "Reuse calculation",
+      "remove": "Delete calculation"
+    },
+    "common": {
+      "buttons": {
+        "clear": "Clear",
+        "restore": "Restore"
+      },
+      "list": {
+        "add": "Add row",
+        "check": "Check row",
+        "uncheck": "Uncheck row",
+        "remove": "Delete row"
+      }
+    },
+    "converter": {
+      "desc": "Enter one of the following values:",
+      "ftIn": "Ft In (fraction)",
+      "ftInInput": "Ft In (decimal or fraction)",
+      "inchesDec": "Inches (decimal)",
+      "millimeters": "Millimeters"
+    },
+    "cutList": {
+      "done": "Done",
+      "length": "Length",
+      "qty": "Qty",
+      "width": "Width"
+    },
+    "leveler": {
+      "notSupported": "Functionality not supported by your device!",
+      "angle": "Angle",
+      "level": "Level",
+      "notLevel": "Not level",
+      "start": "Start",
+      "denied": "Access to the motion sensor was refused."
+    },
+    "notePad": {
+      "placeholder": "Enter any notes here..."
+    },
+    "shopList": {
+      "checked": "Checked",
+      "cost": "Total cost",
+      "costWithTaxes": "With taxes",
+      "itemName": "Item",
+      "price": "Price",
+      "qty": "Qty"
+    },
+    "spacing": {
+      "centers": "Centers' location",
+      "elementWidth": "Elements' width",
+      "gap": "Gap size",
+      "length": "Length",
+      "maxGap": "Max. gap size",
+      "numberOfElements": "Number of elements",
+      "or": "OR",
+      "doesNotFit": "These elements do not fit in this length.",
+      "wholeNumber": "The number of elements must be a whole number.",
+      "tooMany": "Too many elements (1,000 at most)."
+    },
+    "tapDrillChart": {
+      "drillSize": "Drill bit size",
+      "tapSize": "Tap/Screw size"
+    },
+    "triangle": {
+      "desc": "Enter two of the following values:",
+      "impossible": "No right triangle has these values.",
+      "angles": "x and y must add up to 90°.",
+      "image": "Right triangle: x is the angle between A and C"
+    },
+    "units": {
+      "imperial": {
+        "base": "in",
+        "name": "Imperial"
+      },
+      "metric": {
+        "base": "mm",
+        "name": "Metric"
+      }
+    }
+  },
+  "toolNames": {
+    "board-foot": "Board Foot Calculator",
+    "calc": "Calculator",
+    "converter": "Converter",
+    "cut-list": "Cut list",
+    "leveler": "Leveler",
+    "note-pad": "Note pad",
+    "shopping-list": "Shopping list",
+    "spacing": "Spacing Calculator",
+    "tap-drill-chart": "Tap Drill Chart",
+    "triangle": "Triangle Calculator"
+  }
+}

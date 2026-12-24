@@ -1,0 +1,9 @@
+dist
+dev-dist
+node_modules
+coverage
+.claude
+.lets-build
+public
+package-lock.json
+LICENSE

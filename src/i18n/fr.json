@@ -1,0 +1,170 @@
+{
+  "app": {
+    "title": "The WoodWorker Toolbox",
+    "back": "Retour",
+    "close": "Fermer",
+    "saveFailed": "Non enregistré : votre navigateur a refusé de stocker les données."
+  },
+  "about": {
+    "bmc": "Offrez-moi un café",
+    "contact": "Me contacter",
+    "donate": "Vous aimez l'app ? Envie de soutenir mon travail ?",
+    "version": "Version",
+    "install": "Installer l'application",
+    "iosHint": "Sur iPhone ou iPad : touchez Partager, puis « Sur l'écran d'accueil ».",
+    "licenses": "Licences tierces",
+    "privacy": "Politique de confidentialité",
+    "source": "Code source (GPL-3.0)"
+  },
+  "settings": {
+    "currency": "Devise (pour les calculs de prix)",
+    "lang": "Langue de l'application",
+    "taxes": {
+      "apply": "Ajouter les taxes",
+      "value": "Montant des taxes (en %) : "
+    },
+    "unit": {
+      "imperial": "Impérial (US)",
+      "metric": "Métrique (SI)",
+      "title": "Système d'unités"
+    },
+    "unitNote": "Change seulement les libellés, les valeurs enregistrées ne sont pas converties."
+  },
+  "tabs": {
+    "about": {
+      "button": "À propos"
+    },
+    "settings": {
+      "button": "Paramètres"
+    },
+    "tools": {
+      "button": "Outils"
+    }
+  },
+  "tools": {
+    "boardFoot": {
+      "bft": "pmp",
+      "boardFeet": "PMP",
+      "boardFoot": "PMP",
+      "cost": "Prix",
+      "costWithTaxes": "Avec taxes",
+      "feet": "pi",
+      "inch": "po",
+      "length": "Longueur",
+      "lengthUnit": "Unité (longueur)",
+      "price": "Prix U.",
+      "saveSpecies": "Enregistrer essence + prix",
+      "species": "Essence",
+      "speciesPlaceholder": "Chêne, érable, ...",
+      "tally": {
+        "add": "Ajouter à la liste",
+        "clear": "Vider la liste",
+        "restore": "Restaurer la liste",
+        "title": "Liste",
+        "unspecified": "Non spécifiée"
+      },
+      "thickness": "Épaisseur",
+      "width": "Largeur"
+    },
+    "calc": {
+      "clearMemory": "Tout effacer",
+      "error": "Erreur : calcul incorrect",
+      "memory": "Derniers calculs",
+      "degrees": "DEG",
+      "degreesHint": "Angles en degrés",
+      "clear": "Effacer",
+      "backspace": "Effacer le dernier",
+      "power": "Puissance",
+      "load": "Réutiliser le calcul",
+      "remove": "Supprimer le calcul"
+    },
+    "common": {
+      "buttons": {
+        "clear": "Effacer",
+        "restore": "Restaurer"
+      },
+      "list": {
+        "add": "Ajouter une ligne",
+        "check": "Cocher la ligne",
+        "uncheck": "Décocher la ligne",
+        "remove": "Supprimer la ligne"
+      }
+    },
+    "converter": {
+      "desc": "Entrez une valeur parmi les suivantes :",
+      "ftIn": "Pi Po (fraction)",
+      "ftInInput": "Pi Po (décimal ou fraction)",
+      "inchesDec": "Pouces (décimal)",
+      "millimeters": "Millimètres"
+    },
+    "cutList": {
+      "done": "Découpé",
+      "length": "Longueur",
+      "qty": "Qté",
+      "width": "Largeur"
+    },
+    "leveler": {
+      "notSupported": "Fonctionnalité non supportée sur votre appareil !",
+      "angle": "Angle",
+      "level": "De niveau",
+      "notLevel": "Pas de niveau",
+      "start": "Démarrer",
+      "denied": "L'accès au capteur de mouvement a été refusé."
+    },
+    "notePad": {
+      "placeholder": "Taper vos notes ici..."
+    },
+    "shopList": {
+      "checked": "Coché",
+      "cost": "Prix total",
+      "costWithTaxes": "Avec taxes",
+      "itemName": "Article",
+      "price": "Prix",
+      "qty": "Qté"
+    },
+    "spacing": {
+      "centers": "Position des centres",
+      "elementWidth": "Largeur des éléments",
+      "gap": "Espacement",
+      "length": "Longueur",
+      "maxGap": "Espacement max.",
+      "numberOfElements": "Nombre d'éléments",
+      "or": "OU",
+      "doesNotFit": "Ces éléments ne tiennent pas dans cette longueur.",
+      "wholeNumber": "Le nombre d'éléments doit être un nombre entier.",
+      "tooMany": "Trop d'éléments (1 000 au maximum)."
+    },
+    "tapDrillChart": {
+      "drillSize": "Mèche",
+      "tapSize": "Taraud / Vis"
+    },
+    "triangle": {
+      "desc": "Entrez deux valeurs parmi les suivantes :",
+      "impossible": "Aucun triangle rectangle n'a ces valeurs.",
+      "angles": "x et y doivent totaliser 90°.",
+      "image": "Triangle rectangle : x est l'angle entre A et C"
+    },
+    "units": {
+      "imperial": {
+        "base": "po",
+        "name": "Impérial"
+      },
+      "metric": {
+        "base": "mm",
+        "name": "Métrique"
+      }
+    }
+  },
+  "toolNames": {
+    "board-foot": "Calcul Pied Mesure de Planche",
+    "calc": "Calculatrice",
+    "converter": "Convertisseur",
+    "cut-list": "Liste de découpe",
+    "leveler": "Niveau",
+    "note-pad": "Bloc-note",
+    "shopping-list": "Liste d'achat",
+    "spacing": "Calcul d'espacement",
+    "tap-drill-chart": "Charte perçage/taraudage",
+    "triangle": "Calcul de triangle"
+  }
+}

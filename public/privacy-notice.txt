@@ -1,0 +1,89 @@
+Français : voir plus bas.
+
+PRIVACY NOTICE - The WoodWorker Toolbox
+Last updated: December 23, 2026
+
+Publisher: Jason Mejane - woodworker.toolbox@gmail.com
+
+THE APP
+No account, ads, analytics or cookies set by the app.
+Your lists, notes, prices, calculations and settings are saved only in
+your browser. We cannot see them. Clear the site's data to delete them.
+The leveler reads the tilt sensor on your device. Readings are not
+saved or sent.
+
+HOSTING
+The web app is hosted by Vercel Inc. (United States). To deliver and
+protect it, Vercel processes technical data such as your IP address,
+approximate location (city, country) and browser type. This may happen
+outside your country. We rely on our legitimate interest in providing
+a working, secure app. We do not use this data to identify you.
+Vercel sets how long it keeps it: https://vercel.com/legal/privacy-policy
+
+EMAIL AND LINKS
+If you email us, we use your address and message only to reply. Our
+mailbox is provided by Google. Ask us to delete your messages any time.
+Buy Me a Coffee and GitHub have their own privacy policies, which
+apply when you open their links.
+
+YOUR RIGHTS
+Depending on where you live, you may ask to access, correct or delete
+your data, object to its use, or complain to your data protection
+authority. Write to the address above.
+
+OLD ANDROID APP
+We collect no information through the former Android app. When online,
+it may load fonts from Google, which then receives your IP address.
+
+CHANGES
+Updates to this notice are published here with a new date.
+
+----------------------------------------------------------------------
+
+POLITIQUE DE CONFIDENTIALITÉ - The WoodWorker Toolbox
+Dernière mise à jour : 23 décembre 2026
+
+Éditeur : Jason Mejane - woodworker.toolbox@gmail.com
+
+L'APPLICATION
+Pas de compte, de publicité, de mesure d'audience ni de cookies
+déposés par l'application.
+Vos listes, notes, prix, calculs et réglages sont enregistrés
+uniquement dans votre navigateur. Nous ne pouvons pas les voir. Pour
+les supprimer, effacez les données du site.
+Le niveau lit le capteur d'inclinaison de votre appareil. Les mesures
+ne sont ni enregistrées ni envoyées.
+
+HÉBERGEMENT
+L'application web est hébergée par Vercel Inc. (États-Unis). Pour la
+fournir et la protéger, Vercel traite des données techniques telles que
+votre adresse IP, votre localisation approximative (ville, pays) et le
+type de votre navigateur. Ce traitement peut avoir lieu hors de votre
+pays. Nous nous appuyons sur notre intérêt légitime à fournir une
+application fonctionnelle et sécurisée. Nous n'utilisons pas ces
+données pour vous identifier.
+Vercel fixe leur durée de conservation :
+https://vercel.com/legal/privacy-policy
+
+E-MAIL ET LIENS
+Si vous nous écrivez par e-mail, nous utilisons votre adresse et votre
+message uniquement pour vous répondre. Notre messagerie est fournie par
+Google. Vous pouvez nous demander à tout moment de supprimer vos
+messages.
+Buy Me a Coffee et GitHub ont leurs propres politiques de
+confidentialité, qui s'appliquent lorsque vous ouvrez leurs liens.
+
+VOS DROITS
+Selon votre lieu de résidence, vous pouvez demander à accéder à vos
+données, à les corriger ou à les supprimer, vous opposer à leur
+utilisation, ou déposer une réclamation auprès de votre autorité de
+protection des données. Écrivez à l'adresse ci-dessus.
+
+ANCIENNE APPLICATION ANDROID
+Nous ne collectons aucune information via l'ancienne application
+Android. En ligne, elle peut charger des polices depuis Google, qui
+reçoit alors votre adresse IP.
+
+MODIFICATIONS
+Les mises à jour de cette politique sont publiées ici avec une nouvelle
+date.

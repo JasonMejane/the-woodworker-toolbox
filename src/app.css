@@ -1,0 +1,131 @@
+:root {
+  /* Dark workshop palette. */
+  --bg: #454545;
+  --surface: #303030;
+  --border: #989aa2;
+  --text: #f2f2f2;
+  --text-muted: #c8c8c8;
+  --accent: #fa9c4f;
+  --danger: #ff4961;
+  /* --danger is only 2.9:1 on --bg, so text and outlines use this lighter tint. */
+  --danger-text: #ffa3ad;
+  --success: #2fdf75;
+
+  /* One height for every button and field. Slightly larger for fingers. */
+  --control: 36px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  font: 16px/1.45 var(--sans);
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+#app {
+  width: 100%;
+  margin: 0 auto;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  /* Clear a side notch in landscape; top/bottom insets are handled by the
+     header and footers so they aren't double-applied. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  min-height: var(--control);
+  padding: 0 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+  gap: 12px;
+}
+
+.results {
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+.value {
+  font-size: 1.25em;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.message {
+  color: var(--danger-text);
+}
+
+.button {
+  min-height: var(--control);
+  min-width: var(--control);
+  padding: 0 14px;
+  font-weight: 700;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.button.danger {
+  color: var(--danger-text);
+  border-color: var(--danger-text);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 40px;
+  }
+}
+
+/* Tablet and up: cap the column so lines don't run too wide (adaptive single column). */
+@media (min-width: 768px) {
+  #app {
+    max-width: 760px;
+  }
+}
+
+/* Desktop: a touch larger for readability. */
+@media (min-width: 1024px) {
+  :root {
+    font-size: 17px;
+  }
+}

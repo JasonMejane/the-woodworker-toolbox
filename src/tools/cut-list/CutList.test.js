@@ -1,0 +1,52 @@
+import { render, screen, fireEvent, within } from '@testing-library/svelte'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { createTranslator } from '../../lib/i18n.js'
+import CutList from './CutList.svelte'
+
+const t = createTranslator('en')
+const button = (name, scope = screen) => scope.getByRole('button', { name })
+const press = (name, scope) => fireEvent.click(button(name, scope))
+const rows = () => screen.queryAllByRole('listitem')
+const field = (scope, label) => within(scope).getByLabelText(label)
+const type = (scope, label, value) => fireEvent.input(field(scope, label), { target: { value } })
+const addForm = () => button(t('tools.common.list.add')).closest('form')
+const stored = () => JSON.parse(localStorage.getItem('twwt-cutlist'))
+const mount = () => render(CutList, { props: { t, settings: {} } })
+
+async function addCut(length, width, qty) {
+  await type(addForm(), 'Length', length)
+  await type(addForm(), 'Width', width)
+  await type(addForm(), 'Qty', qty)
+  await press(t('tools.common.list.add'))
+}
+
+describe('CutList', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('adds, edits and checks a cut, and keeps it after a remount', async () => {
+    const { unmount } = mount()
+    await addCut('30 1/2', '4', '2')
+    expect(stored()).toEqual([{ length: '30 1/2', width: '4', qty: 2, checked: false }])
+    await type(rows()[0], 'Width', '5')
+    expect(stored()[0].width).toBe('5')
+    await press(t('tools.common.list.check'))
+    expect(stored()[0].checked).toBe(true)
+    unmount()
+    mount()
+    expect(screen.getByRole('heading', { name: t('tools.cutList.done') })).toBeInTheDocument()
+    expect(field(rows()[0], 'Length')).toHaveValue('30 1/2')
+    expect(field(rows()[0], 'Qty')).toHaveValue(2)
+  })
+
+  it('clears and restores, saving both, and restored rows stay editable', async () => {
+    mount()
+    await addCut('30', '4', '2')
+    await press(t('tools.common.buttons.clear'))
+    expect(rows()).toHaveLength(0)
+    expect(stored()).toEqual([])
+    await press(t('tools.common.buttons.restore'))
+    expect(stored()).toHaveLength(1)
+    await type(rows()[0], 'Length', '31')
+    expect(stored()[0].length).toBe('31')
+  })
+})

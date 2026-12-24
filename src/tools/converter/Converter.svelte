@@ -1,0 +1,54 @@
+<script>
+  import NumberField from '../../components/NumberField.svelte'
+  import { parseNumber } from '../../lib/numbers.js'
+  import { convertInches, convertMillimeters } from './convert.js'
+  import { parseFeetInches } from './feetInches.js'
+
+  let { t } = $props()
+
+  const blank = { text: '', millimeters: null, typedMillimeters: false }
+  let entry = $state.raw(blank)
+  const textId = $props.id()
+
+  const result = $derived(
+    entry.typedMillimeters ? convertMillimeters(parseNumber(entry.millimeters)) : convertInches(parseFeetInches(entry.text)),
+  )
+
+  function typeText(event) {
+    entry = { ...entry, text: event.currentTarget.value, typedMillimeters: false }
+  }
+
+  function typeMillimeters(millimeters) {
+    entry = { ...entry, millimeters, typedMillimeters: true }
+  }
+</script>
+
+<p>{t('tools.converter.desc')}</p>
+<div class="fields">
+  <div class="text-field">
+    <label for={textId}>{t('tools.converter.ftInInput')}</label>
+    <input id={textId} type="text" autocomplete="off" placeholder="Ex: 5' 7&quot; 1/8" value={entry.text} oninput={typeText} />
+  </div>
+  <NumberField
+    label={t('tools.converter.millimeters')}
+    unit={t('tools.units.metric.base')}
+    placeholder="Ex: 104"
+    bind:value={() => entry.millimeters, typeMillimeters}
+  />
+</div>
+
+<div class="results" role="status">
+  <p>{t('tools.converter.inchesDec')}: <span class="value">{result.inches} {t('tools.units.imperial.base')}</span></p>
+  <p>{t('tools.converter.ftIn')}: <span class="value">{result.feetInches}</span></p>
+  <p>{t('tools.converter.millimeters')}: <span class="value">{result.millimeters} {t('tools.units.metric.base')}</span></p>
+</div>
+
+<button type="button" class="button danger" onclick={() => (entry = blank)}>{t('tools.common.buttons.clear')}</button>
+
+<style>
+  .text-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+</style>
